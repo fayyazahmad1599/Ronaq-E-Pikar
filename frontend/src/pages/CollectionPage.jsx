@@ -53,12 +53,8 @@ const CollectionPage = ({ category }) => {
         ...(keywordFilter && { keyword: keywordFilter }),
         ...(searchParams.get('newArrival') && { newArrival: 'true' }),
         ...(searchParams.get('sale') && { sale: 'true' }),
-        pageSize: 12,
+        pageSize: 40,
         pageNumber: pageNum,
-        minPrice: priceRange[0],
-        maxPrice: priceRange[1],
-        ...(sortMap[sort] && { sort: sortMap[sort] }),
-        ...(selectedSubCats.length === 1 && { subCategory: selectedSubCats[0] }),
       });
       const { data } = await API.get(`/products?${params}`);
       setProducts(data.products || []);
@@ -133,94 +129,36 @@ const CollectionPage = ({ category }) => {
 
       <div className="section-sm">
         <div className="container">
-          <div className="collection-layout">
-            {/* Mobile Filter Overlay */}
-            {filtersOpen && (
-              <div
-                className="filter-backdrop"
-                onClick={() => setFiltersOpen(false)}
-              />
-            )}
+          {loading ? (
+            <div className="loader-wrap"><div className="loader" /></div>
+          ) : products.length === 0 ? (
+            <div style={{ textAlign: 'center', padding: '60px 0' }}>
+              <div style={{ fontSize: 48, marginBottom: 16 }}>🔍</div>
+              <h3 style={{ color: 'var(--navy)', marginBottom: 8 }}>No products found</h3>
+              <p style={{ color: 'var(--text-muted)', marginBottom: 24 }}>Check back soon for new arrivals</p>
+            </div>
+          ) : (
+            <div className="collection-products-grid">
+              {products.map((product) => (
+                <ProductCard key={product._id} product={product} />
+              ))}
+            </div>
+          )}
 
-            {/* Filters Sidebar */}
-            <div className={`filter-sidebar ${filtersOpen ? 'open' : ''}`}>
-              <div className="filter-sidebar-header">
-                <h3>
-                  Filter By
-                  <button onClick={clearFilters} style={{ fontSize: 11, color: 'var(--gold)', fontWeight: 500 }}>
-                    Clear All
-                  </button>
-                </h3>
+          {/* Pagination */}
+          {pages > 1 && (
+            <div className="pagination">
+              {Array.from({ length: pages }, (_, i) => i + 1).map((p) => (
                 <button
-                  className="filter-close-btn"
-                  onClick={() => setFiltersOpen(false)}
-                  title="Close Filters"
+                  key={p}
+                  className={`page-btn ${p === pageNum ? 'active' : ''}`}
+                  onClick={() => setSearchParams({ page: p })}
                 >
-                  <FiX size={20} />
+                  {p}
                 </button>
-              </div>
-
-              {/* Price Range */}
-              <div className="filter-group">
-                <div className="filter-group-title">Price Range</div>
-                <input
-                  type="range"
-                  min="1500"
-                  max="12000"
-                  step="100"
-                  value={priceRange[1]}
-                  className="price-range-input"
-                  onChange={(e) => setPriceRange([priceRange[0], Number(e.target.value)])}
-                />
-                <div className="price-values">
-                  <span>Rs. {priceRange[0].toLocaleString()}</span>
-                  <span>Rs. {priceRange[1].toLocaleString()}</span>
-                </div>
-              </div>
-
-              <button
-                className="btn btn-primary btn-full filter-apply-btn"
-                onClick={() => setFiltersOpen(false)}
-              >
-                Apply Filters
-              </button>
+              ))}
             </div>
-
-            {/* Products Area */}
-            <div>
-              {loading ? (
-                <div className="loader-wrap"><div className="loader" /></div>
-              ) : products.length === 0 ? (
-                <div style={{ textAlign: 'center', padding: '60px 0' }}>
-                  <div style={{ fontSize: 48, marginBottom: 16 }}>🔍</div>
-                  <h3 style={{ color: 'var(--navy)', marginBottom: 8 }}>No products found</h3>
-                  <p style={{ color: 'var(--text-muted)', marginBottom: 24 }}>Try adjusting your filters</p>
-                  <button className="btn btn-outline" onClick={clearFilters}>Clear Filters</button>
-                </div>
-              ) : (
-                <div className={`products-grid ${!gridView ? 'products-grid-3' : ''}`}>
-                  {products.map((product) => (
-                    <ProductCard key={product._id} product={product} />
-                  ))}
-                </div>
-              )}
-
-              {/* Pagination */}
-              {pages > 1 && (
-                <div className="pagination">
-                  {Array.from({ length: pages }, (_, i) => i + 1).map((p) => (
-                    <button
-                      key={p}
-                      className={`page-btn ${p === pageNum ? 'active' : ''}`}
-                      onClick={() => setSearchParams({ page: p })}
-                    >
-                      {p}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
+          )}
         </div>
       </div>
     </div>

@@ -1087,6 +1087,33 @@ select.form-input {
   gap: 24px;
 }
 
+.collection-products-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+}
+
+@media (min-width: 1400px) {
+  .collection-products-grid {
+    grid-template-columns: repeat(5, 1fr);
+    gap: 24px;
+  }
+}
+
+@media (max-width: 1024px) {
+  .collection-products-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+}
+
+@media (max-width: 640px) {
+  .collection-products-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+}
+
 .products-grid-3 {
   grid-template-columns: repeat(3, 1fr);
 }
