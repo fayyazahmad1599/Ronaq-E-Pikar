@@ -3,9 +3,10 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import { logout } from '../store/authSlice';
 import CartSidebar from './CartSidebar';
+import RpLogo from './RpLogo';
 import {
   FiShoppingBag, FiHeart, FiUser, FiSearch,
-  FiMenu, FiX, FiChevronDown, FiLogOut
+  FiX, FiLogOut
 } from 'react-icons/fi';
 
 const Navbar = () => {
@@ -23,8 +24,13 @@ const Navbar = () => {
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
+    const onOpenCart = () => setCartOpen(true);
     window.addEventListener('scroll', onScroll);
-    return () => window.removeEventListener('scroll', onScroll);
+    window.addEventListener('open-cart', onOpenCart);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('open-cart', onOpenCart);
+    };
   }, []);
 
   const handleSearch = (e) => {
@@ -41,13 +47,6 @@ const Navbar = () => {
     navigate('/');
   };
 
-  const collectionLinks = [
-    { to: '/men', label: 'Men\'s Collection', icon: '👔' },
-    { to: '/women', label: 'Women\'s Collection', icon: '👗' },
-    { to: '/products?newArrival=true', label: 'New Arrivals', icon: '✨' },
-    { to: '/products?sale=true', label: 'Sale', icon: '🏷️' },
-  ];
-
   return (
     <>
       {/* Main Navbar */}
@@ -55,7 +54,9 @@ const Navbar = () => {
         <div className="navbar-inner">
           {/* Logo */}
           <Link to="/" className="nav-logo">
-            <div className="logo-icon">R</div>
+            <div className="logo-icon">
+              <RpLogo size={28} />
+            </div>
             <div className="logo-text">
               <div className="logo-name">RONAQ-E-PIKAR</div>
               <div className="logo-sub">Clothing</div>
@@ -64,25 +65,12 @@ const Navbar = () => {
 
           {/* Desktop Nav */}
           <div className="nav-links">
-            <Link to="/" className="nav-link">Home</Link>
-
-            <div className="nav-item">
-              <span className="nav-link" style={{ display: 'flex', alignItems: 'center', gap: 4, cursor: 'pointer' }}>
-                Collection <FiChevronDown size={14} />
-              </span>
-              <div className="nav-dropdown">
-                {collectionLinks.map((link) => (
-                  <Link key={link.to} to={link.to}>
-                    <span>{link.icon}</span> {link.label}
-                  </Link>
-                ))}
-              </div>
-            </div>
-
-            <Link to="/men" className="nav-link">Men</Link>
-            <Link to="/women" className="nav-link">Women</Link>
-            <Link to="/about" className="nav-link">About Us</Link>
-            <Link to="/contact" className="nav-link">Contact Us</Link>
+            <Link to="/" className="nav-link">HOME</Link>
+            <Link to="/products?newArrival=true" className="nav-link">NEW ARRIVALS</Link>
+            <Link to="/men" className="nav-link">MEN</Link>
+            <Link to="/women" className="nav-link">WOMEN</Link>
+            <Link to="/luxury" className="nav-link">LUXURY</Link>
+            <Link to="/wedding-edit" className="nav-link">WEDDING EDIT</Link>
           </div>
 
           {/* Actions */}
@@ -167,7 +155,9 @@ const Navbar = () => {
         <div className="mobile-menu-panel">
           <div className="mobile-menu-header">
             <div className="nav-logo">
-              <div className="logo-icon">R</div>
+              <div className="logo-icon">
+                <RpLogo size={24} />
+              </div>
               <div className="logo-text">
                 <div className="logo-name" style={{ color: 'white' }}>RONAQ-E-PIKAR</div>
                 <div className="logo-sub">Clothing</div>
@@ -179,13 +169,12 @@ const Navbar = () => {
           </div>
           <div className="mobile-menu-links">
             {[
-              { to: '/', label: 'Home' },
-              { to: '/men', label: "Men's Collection" },
-              { to: '/women', label: "Women's Collection" },
-              { to: '/products?newArrival=true', label: 'New Arrivals' },
-              { to: '/products?sale=true', label: 'Sale 🏷️' },
-              { to: '/about', label: 'About Us' },
-              { to: '/contact', label: 'Contact Us' },
+              { to: '/', label: 'HOME' },
+              { to: '/products?newArrival=true', label: 'NEW ARRIVALS' },
+              { to: '/men', label: 'MEN' },
+              { to: '/women', label: 'WOMEN' },
+              { to: '/luxury', label: 'LUXURY' },
+              { to: '/wedding-edit', label: 'WEDDING EDIT' },
             ].map((link) => (
               <Link
                 key={link.to}

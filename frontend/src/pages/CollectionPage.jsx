@@ -12,6 +12,8 @@ const CollectionPage = ({ category }) => {
   const currentCategory = category || searchParams.get('category') || 'All';
   const isMen = currentCategory === 'Men';
   const isWomen = currentCategory === 'Women';
+  const isLuxury = currentCategory === 'Luxury';
+  const isWedding = currentCategory === 'Wedding Edit';
 
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -31,6 +33,10 @@ const CollectionPage = ({ category }) => {
     ? ['Kurta', 'Shalwar Kameez', 'Waistcoat', 'Suit', 'Casual Wear']
     : isWomen
     ? ['Lawn Suit', 'Chiffon', 'Formal', 'Stitched', 'Unstitched', 'Winter Collection', 'New Arrivals', 'Accessories', 'Sale']
+    : isLuxury
+    ? ['Formal', 'Chiffon', 'Stitched', 'Suit']
+    : isWedding
+    ? ['Formal', 'Chiffon', 'Stitched', 'Kurta']
     : ['Kurta', 'Shalwar Kameez', 'Waistcoat', 'Suit', 'Lawn Suit', 'Chiffon', 'Formal', 'Stitched'];
 
   const sizes = isMen
@@ -41,9 +47,10 @@ const CollectionPage = ({ category }) => {
     setLoading(true);
     try {
       const sortMap = { newest: '', price_asc: 'price_asc', price_desc: 'price_desc', rating: 'rating' };
+      const keywordFilter = searchParams.get('keyword') || (isLuxury ? 'Collection' : isWedding ? 'Festive' : '');
       const params = new URLSearchParams({
-        ...(currentCategory && currentCategory !== 'All' && { category: currentCategory }),
-        ...(searchParams.get('keyword') && { keyword: searchParams.get('keyword') }),
+        ...(currentCategory && currentCategory !== 'All' && !isLuxury && !isWedding && { category: currentCategory }),
+        ...(keywordFilter && { keyword: keywordFilter }),
         ...(searchParams.get('newArrival') && { newArrival: 'true' }),
         ...(searchParams.get('sale') && { sale: 'true' }),
         pageSize: 12,
@@ -96,16 +103,20 @@ const CollectionPage = ({ category }) => {
         />
         <div className="collection-header-content">
           <div className="label">
-            {isMen ? 'MEN COLLECTION' : isWomen ? 'WOMEN COLLECTION' : 'OUR COLLECTIONS'}
+            {isMen ? 'MEN COLLECTION' : isWomen ? 'WOMEN COLLECTION' : isLuxury ? 'LUXURY COLLECTION' : isWedding ? 'THE WEDDING EDIT' : 'OUR COLLECTIONS'}
           </div>
           <h1>
-            {isMen ? "Men's Fashion" : isWomen ? "Women's Fashion" : "Complete Collection"}
+            {isMen ? "Men's Fashion" : isWomen ? "Women's Fashion" : isLuxury ? "Luxury Pret & Formals" : isWedding ? "Wedding & Festive Edit" : "Complete Collection"}
           </h1>
           <p>
             {isMen
               ? 'Classic kurtas, shalwar kameez & waistcoats crafted for the modern man.'
               : isWomen
               ? 'Grace in every thread. Premium lawn, chiffon & festive dresses.'
+              : isLuxury
+              ? 'Exquisite craftsmanship, hand-embellished details and royal aesthetics.'
+              : isWedding
+              ? 'Bridal, groom and festive wedding couture tailored for unforgettable celebrations.'
               : 'Discover premium clothing collections for men and women.'}
           </p>
         </div>
@@ -149,37 +160,6 @@ const CollectionPage = ({ category }) => {
                 </button>
               </div>
 
-              {/* Category Filter */}
-              <div className="filter-group">
-                <div className="filter-group-title">Category</div>
-                {subCategories.map((cat) => (
-                  <label key={cat} className="filter-option">
-                    <input
-                      type="checkbox"
-                      checked={selectedSubCats.includes(cat)}
-                      onChange={() => toggleSubCat(cat)}
-                    />
-                    {cat}
-                  </label>
-                ))}
-              </div>
-
-              {/* Size Filter */}
-              <div className="filter-group">
-                <div className="filter-group-title">Size</div>
-                <div className="size-options">
-                  {sizes.map((sz) => (
-                    <button
-                      key={sz}
-                      className={`size-btn ${selectedSizes.includes(sz) ? 'active' : ''}`}
-                      onClick={() => toggleSize(sz)}
-                    >
-                      {sz}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
               {/* Price Range */}
               <div className="filter-group">
                 <div className="filter-group-title">Price Range</div>
@@ -208,51 +188,6 @@ const CollectionPage = ({ category }) => {
 
             {/* Products Area */}
             <div>
-              {/* Sort Bar */}
-              <div className="sort-bar">
-                <div className="sort-bar-left">
-                  <button
-                    className="mobile-filter-trigger"
-                    onClick={() => setFiltersOpen(true)}
-                  >
-                    <FiFilter size={14} /> Filters
-                  </button>
-                  <span className="products-count-text">Showing <strong>{count}</strong> products</span>
-                  {selectedSubCats.length > 0 && (
-                    <span className="selected-tags">
-                      {selectedSubCats.map((c) => (
-                        <span key={c} style={{
-                          background: 'var(--cream)', padding: '2px 8px',
-                          borderRadius: 12, fontSize: 11, marginLeft: 4,
-                        }}>
-                          {c} <button onClick={() => toggleSubCat(c)} style={{ marginLeft: 4 }}><FiX size={10} /></button>
-                        </span>
-                      ))}
-                    </span>
-                  )}
-                </div>
-                <div className="sort-bar-right">
-                  <select
-                    className="sort-select"
-                    value={sort}
-                    onChange={(e) => setSort(e.target.value)}
-                  >
-                    <option value="newest">Newest First</option>
-                    <option value="price_asc">Price: Low to High</option>
-                    <option value="price_desc">Price: High to Low</option>
-                    <option value="rating">Best Rating</option>
-                  </select>
-                  <div className="view-btns">
-                    <button className={`view-btn ${gridView ? 'active' : ''}`} onClick={() => setGridView(true)}>
-                      <FiGrid />
-                    </button>
-                    <button className={`view-btn ${!gridView ? 'active' : ''}`} onClick={() => setGridView(false)}>
-                      <FiList />
-                    </button>
-                  </div>
-                </div>
-              </div>
-
               {loading ? (
                 <div className="loader-wrap"><div className="loader" /></div>
               ) : products.length === 0 ? (

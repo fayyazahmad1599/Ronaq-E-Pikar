@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { FiInstagram, FiFacebook, FiTwitter, FiYoutube, FiPhone, FiMail, FiMapPin } from 'react-icons/fi';
+import RpLogo from './RpLogo';
 
 const Footer = () => {
   const [email, setEmail] = React.useState('');
@@ -12,8 +13,10 @@ const Footer = () => {
           <div className="footer-grid">
             {/* Brand */}
             <div>
-              <div className="nav-logo footer-brand" style={{ marginBottom: 16 }}>
-                <div className="logo-icon" style={{ width: 48, height: 48, fontSize: 20 }}>R</div>
+              <div className="nav-logo footer-brand" style={{ marginBottom: 10 }}>
+                <div className="logo-icon" style={{ width: 40, height: 40 }}>
+                  <RpLogo size={24} />
+                </div>
                 <div className="logo-text">
                   <div className="logo-name">RONAQ-E-PIKAR</div>
                   <div className="logo-sub">Clothing</div>
@@ -29,9 +32,9 @@ const Footer = () => {
                 <a href="#" className="social-btn"><FiTwitter /></a>
                 <a href="#" className="social-btn"><FiYoutube /></a>
               </div>
-              <div className="footer-newsletter" style={{ marginTop: 28 }}>
+              <div className="footer-newsletter" style={{ marginTop: 14 }}>
                 <div className="footer-col-title">Newsletter</div>
-                <p style={{ fontSize: 13, color: 'rgba(255,255,255,0.6)', marginBottom: 8 }}>
+                <p style={{ fontSize: 12, color: 'rgba(255,255,255,0.6)', marginBottom: 6 }}>
                   Get updates on new arrivals & exclusive offers
                 </p>
                 <div className="newsletter-input-wrap">
@@ -90,8 +93,8 @@ const Footer = () => {
                 <FiMail className="footer-contact-icon" />
                 <div className="footer-contact-text">info@ronaqepikar.com<br />support@ronaqepikar.com</div>
               </div>
-              <div style={{ marginTop: 20 }}>
-                <div className="footer-col-title" style={{ marginBottom: 10 }}>Business Hours</div>
+              <div style={{ marginTop: 10 }}>
+                <div className="footer-col-title" style={{ marginBottom: 6 }}>Business Hours</div>
                 <div className="footer-contact-text">Mon - Sat: 10:00 AM – 8:00 PM</div>
                 <div className="footer-contact-text">Sunday: 12:00 PM – 6:00 PM</div>
               </div>

@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import API from '../api/axios';
 import toast from 'react-hot-toast';
+import RpLogo from '../components/RpLogo';
 import { FiUsers, FiPackage, FiShoppingBag, FiDollarSign, FiPlus, FiEdit, FiTrash2, FiArrowLeft } from 'react-icons/fi';
 
 const AdminPage = () => {
@@ -104,7 +105,9 @@ const AdminPage = () => {
       <div className="admin-sidebar">
         <div className="admin-sidebar-header">
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <div className="logo-icon" style={{ width: 40, height: 40, fontSize: 16 }}>R</div>
+            <div className="logo-icon" style={{ width: 40, height: 40 }}>
+              <RpLogo size={24} />
+            </div>
             <div>
               <div className="logo-name" style={{ color: 'white', fontSize: 13 }}>RONAQ-E-PIKAR</div>
               <div style={{ fontSize: 10, color: 'var(--gold)', letterSpacing: 2 }}>ADMIN PANEL</div>
@@ -213,7 +216,7 @@ const AdminPage = () => {
                       </select></div>
                     <div className="input-group"><label>Sub Category</label>
                       <select className="form-input" value={newProduct.subCategory} onChange={(e) => setNewProduct({ ...newProduct, subCategory: e.target.value })}>
-                        {['Kurta','Shalwar Kameez','Waistcoat','Suit','Casual Wear','Lawn Suit','Chiffon','Formal','Stitched','Unstitched','Winter Collection','New Arrivals'].map((s) => <option key={s}>{s}</option>)}
+                        {['Kurta', 'Shalwar Kameez', 'Waistcoat', 'Suit', 'Casual Wear', 'Lawn Suit', 'Chiffon', 'Formal', 'Stitched', 'Unstitched', 'Winter Collection', 'New Arrivals'].map((s) => <option key={s}>{s}</option>)}
                       </select></div>
                   </div>
                   <div className="form-row">

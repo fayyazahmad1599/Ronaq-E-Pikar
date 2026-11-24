@@ -56,6 +56,8 @@ const App = () => {
           <Route path="/" element={<MainLayout><HomePage /></MainLayout>} />
           <Route path="/men" element={<MainLayout><CollectionPage category="Men" /></MainLayout>} />
           <Route path="/women" element={<MainLayout><CollectionPage category="Women" /></MainLayout>} />
+          <Route path="/luxury" element={<MainLayout><CollectionPage category="Luxury" /></MainLayout>} />
+          <Route path="/wedding-edit" element={<MainLayout><CollectionPage category="Wedding Edit" /></MainLayout>} />
           <Route path="/products" element={<MainLayout><AllProductsPage /></MainLayout>} />
           <Route path="/product/:id" element={<MainLayout><ProductDetailPage /></MainLayout>} />
           <Route path="/checkout" element={<MainLayout><CheckoutPage /></MainLayout>} />
