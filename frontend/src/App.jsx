@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Routes, Route, useSearchParams } from 'react-r
 import { Provider } from 'react-redux';
 import { Toaster } from 'react-hot-toast';
 import store from './store/store';
+import ScrollToTop from './components/ScrollToTop';
 
 // Layout
 import Navbar from './components/Navbar';
@@ -39,6 +40,7 @@ const App = () => {
   return (
     <Provider store={store}>
       <Router>
+        <ScrollToTop />
         <Toaster
           position="top-right"
           toastOptions={{
