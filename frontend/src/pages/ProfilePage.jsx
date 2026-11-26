@@ -77,12 +77,12 @@ const ProfilePage = () => {
           {/* Sidebar */}
           <div className="profile-sidebar">
             <div className="profile-avatar">{userInfo?.name?.[0]?.toUpperCase()}</div>
-            <div style={{ fontFamily: 'Playfair Display', fontSize: '1.1rem', color: 'var(--navy)', fontWeight: 600 }}>{userInfo?.name}</div>
-            <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 4 }}>{userInfo?.email}</div>
+            <div style={{ fontFamily: 'Playfair Display', fontSize: '1.1rem', color: '#ffffff', fontWeight: 600 }}>{userInfo?.name}</div>
+            <div style={{ fontSize: 13, color: 'rgba(255, 255, 255, 0.65)', marginTop: 4 }}>{userInfo?.email}</div>
             {userInfo?.isAdmin && (
-              <span style={{ fontSize: 11, background: 'var(--gold)', color: 'white', padding: '2px 10px', borderRadius: 20, marginTop: 8, display: 'inline-block' }}>Admin</span>
+              <span style={{ fontSize: 11, background: 'var(--gold)', color: '#080f1a', fontWeight: 700, padding: '2px 10px', borderRadius: 20, marginTop: 8, display: 'inline-block' }}>Admin</span>
             )}
-            <div className="profile-nav" style={{ marginTop: 24, borderTop: '1px solid var(--border)', paddingTop: 16 }}>
+            <div className="profile-nav" style={{ marginTop: 24, borderTop: '1px solid rgba(201, 168, 76, 0.2)', paddingTop: 16 }}>
               {navItems.map((item) => (
                 <button
                   key={item.id}
@@ -110,8 +110,8 @@ const ProfilePage = () => {
           <div>
             {/* Profile Tab */}
             {activeTab === 'profile' && (
-              <div style={{ background: 'var(--white)', borderRadius: 16, padding: 32, border: '1px solid var(--border)' }}>
-                <h2 style={{ fontFamily: 'Playfair Display', color: 'var(--navy)', marginBottom: 24 }}>Edit Profile</h2>
+              <div style={{ background: 'rgba(15, 26, 46, 0.85)', borderRadius: 16, padding: 32, border: '1px solid rgba(201, 168, 76, 0.22)' }}>
+                <h2 style={{ fontFamily: 'Playfair Display', color: '#ffffff', marginBottom: 24 }}>Edit Profile</h2>
                 <form onSubmit={handleUpdateProfile}>
                   <div className="form-row">
                     <div className="input-group">
@@ -127,8 +127,8 @@ const ProfilePage = () => {
                     <label>Email Address</label>
                     <input type="email" className="form-input" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
                   </div>
-                  <div style={{ height: 1, background: 'var(--border)', margin: '24px 0' }} />
-                  <h3 style={{ fontFamily: 'Playfair Display', color: 'var(--navy)', marginBottom: 16, fontSize: '1.1rem' }}>Change Password</h3>
+                  <div style={{ height: 1, background: 'rgba(201, 168, 76, 0.2)', margin: '24px 0' }} />
+                  <h3 style={{ fontFamily: 'Playfair Display', color: '#ffffff', marginBottom: 16, fontSize: '1.1rem' }}>Change Password</h3>
                   <div className="form-row">
                     <div className="input-group">
                       <label>New Password</label>
@@ -147,34 +147,34 @@ const ProfilePage = () => {
             {/* Orders Tab */}
             {activeTab === 'orders' && (
               <div>
-                <h2 style={{ fontFamily: 'Playfair Display', color: 'var(--navy)', marginBottom: 24 }}>My Orders</h2>
+                <h2 style={{ fontFamily: 'Playfair Display', color: '#ffffff', marginBottom: 24 }}>My Orders</h2>
                 {loading ? (
                   <div className="loader-wrap"><div className="loader" /></div>
                 ) : orders.length === 0 ? (
                   <div style={{ textAlign: 'center', padding: '60px 0' }}>
                     <div style={{ fontSize: 48, marginBottom: 16 }}>📦</div>
-                    <h3 style={{ color: 'var(--navy)', marginBottom: 8 }}>No orders yet</h3>
-                    <p style={{ color: 'var(--text-muted)', marginBottom: 24 }}>Start shopping to see your orders here</p>
+                    <h3 style={{ color: '#ffffff', marginBottom: 8 }}>No orders yet</h3>
+                    <p style={{ color: 'rgba(255, 255, 255, 0.65)', marginBottom: 24 }}>Start shopping to see your orders here</p>
                     <Link to="/" className="btn btn-primary">Start Shopping</Link>
                   </div>
                 ) : (
                   <div style={{ display: 'grid', gap: 16 }}>
                     {orders.map((order) => (
                       <div key={order._id} style={{
-                        background: 'var(--white)', border: '1px solid var(--border)',
+                        background: 'rgba(15, 26, 46, 0.85)', border: '1px solid rgba(201, 168, 76, 0.22)',
                         borderRadius: 12, padding: 20,
                       }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 }}>
                           <div>
-                            <div style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 4 }}>Order #{order._id.slice(-8).toUpperCase()}</div>
-                            <div style={{ fontSize: 14, color: 'var(--text-dark)' }}>{new Date(order.createdAt).toLocaleDateString('en-PK', { day: 'numeric', month: 'short', year: 'numeric' })}</div>
+                            <div style={{ fontSize: 13, color: 'rgba(255, 255, 255, 0.6)', marginBottom: 4 }}>Order #{order._id.slice(-8).toUpperCase()}</div>
+                            <div style={{ fontSize: 14, color: '#ffffff' }}>{new Date(order.createdAt).toLocaleDateString('en-PK', { day: 'numeric', month: 'short', year: 'numeric' })}</div>
                           </div>
                           <span className={`order-status-badge ${statusClass[order.status]}`}>● {order.status}</span>
                         </div>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                           <div>
-                            <div style={{ fontSize: 14, color: 'var(--text-muted)' }}>{order.orderItems.length} item(s) · {order.paymentMethod}</div>
-                            <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--navy)', marginTop: 4 }}>Rs. {order.totalPrice?.toLocaleString()}</div>
+                            <div style={{ fontSize: 14, color: 'rgba(255, 255, 255, 0.65)' }}>{order.orderItems.length} item(s) · {order.paymentMethod}</div>
+                            <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--gold)', marginTop: 4 }}>Rs. {order.totalPrice?.toLocaleString()}</div>
                           </div>
                           <Link to={`/order/${order._id}`} className="btn btn-outline btn-sm">View Details</Link>
                         </div>
@@ -189,8 +189,8 @@ const ProfilePage = () => {
             {activeTab === 'wishlist' && (
               <div style={{ textAlign: 'center', padding: '60px 0' }}>
                 <div style={{ fontSize: 48, marginBottom: 16 }}>❤️</div>
-                <h3 style={{ color: 'var(--navy)', marginBottom: 8 }}>Your Wishlist</h3>
-                <p style={{ color: 'var(--text-muted)', marginBottom: 24 }}>Save your favorite items while shopping</p>
+                <h3 style={{ color: '#ffffff', marginBottom: 8 }}>Your Wishlist</h3>
+                <p style={{ color: 'rgba(255, 255, 255, 0.65)', marginBottom: 24 }}>Save your favorite items while shopping</p>
                 <Link to="/" className="btn btn-primary">Browse Collection</Link>
               </div>
             )}

@@ -198,8 +198,8 @@ const AdminPage = () => {
 
             {/* Add Product Form */}
             {showAddProduct && (
-              <div style={{ background: 'var(--white)', borderRadius: 12, padding: 24, marginBottom: 24, border: '1px solid var(--border)' }}>
-                <h3 style={{ fontFamily: 'Playfair Display', color: 'var(--navy)', marginBottom: 20 }}>Add New Product</h3>
+              <div style={{ background: 'rgba(15, 26, 46, 0.85)', borderRadius: 12, padding: 24, marginBottom: 24, border: '1px solid rgba(201, 168, 76, 0.25)' }}>
+                <h3 style={{ fontFamily: 'Playfair Display', color: '#ffffff', marginBottom: 20 }}>Add New Product</h3>
                 <form onSubmit={handleAddProduct}>
                   <div className="form-row">
                     <div className="input-group"><label>Product Name</label>

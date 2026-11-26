@@ -125,8 +125,10 @@ const Navbar = () => {
         {searchOpen && (
           <div style={{
             position: 'absolute', top: '100%', left: 0, right: 0,
-            background: 'white', padding: '16px 24px', borderTop: '1px solid var(--border)',
-            boxShadow: 'var(--shadow-md)', zIndex: 100
+            background: 'rgba(11, 20, 36, 0.98)', backdropFilter: 'blur(12px)',
+            padding: '16px 24px', borderTop: '1px solid rgba(201, 168, 76, 0.25)',
+            borderBottom: '1px solid rgba(201, 168, 76, 0.25)',
+            boxShadow: '0 10px 30px rgba(0,0,0,0.7)', zIndex: 100
           }}>
             <form onSubmit={handleSearch} style={{ display: 'flex', gap: 12, maxWidth: 600, margin: '0 auto' }}>
               <input

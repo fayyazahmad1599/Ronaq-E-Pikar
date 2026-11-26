@@ -214,19 +214,6 @@ const ProductDetailPage = () => {
               </div>
             </div>
           </div>
-
-          {/* Related Products */}
-          {related.length > 0 && (
-            <div style={{ marginTop: 80 }}>
-              <div className="section-header related-header" style={{ marginBottom: 32 }}>
-                <div className="label">Complete The Wardrobe</div>
-                <h2>You May Also Like</h2>
-              </div>
-              <div className="products-grid">
-                {related.slice(0, 4).map((p) => <ProductCard key={p._id} product={p} />)}
-              </div>
-            </div>
-          )}
         </div>
       </div>
     </div>

@@ -71,9 +71,9 @@ const App = () => {
           <Route path="*" element={
             <MainLayout>
               <div style={{ textAlign: 'center', padding: '120px 24px' }}>
-                <div style={{ fontFamily: 'Playfair Display, serif', fontSize: 100, color: 'var(--navy)', opacity: 0.15, lineHeight: 1 }}>404</div>
-                <h2 style={{ fontFamily: 'Playfair Display, serif', color: 'var(--navy)', marginBottom: 16, fontSize: '2rem' }}>Page Not Found</h2>
-                <p style={{ color: 'var(--text-muted)', marginBottom: 32 }}>The page you're looking for doesn't exist.</p>
+                <div style={{ fontFamily: 'Playfair Display, serif', fontSize: 100, color: 'var(--gold)', opacity: 0.25, lineHeight: 1 }}>404</div>
+                <h2 style={{ fontFamily: 'Playfair Display, serif', color: '#ffffff', marginBottom: 16, fontSize: '2rem' }}>Page Not Found</h2>
+                <p style={{ color: 'rgba(255, 255, 255, 0.65)', marginBottom: 32 }}>The page you're looking for doesn't exist.</p>
                 <a href="/" className="btn btn-primary btn-lg">← Back to Home</a>
               </div>
             </MainLayout>

@@ -134,8 +134,8 @@ const CollectionPage = ({ category }) => {
           ) : products.length === 0 ? (
             <div style={{ textAlign: 'center', padding: '60px 0' }}>
               <div style={{ fontSize: 48, marginBottom: 16 }}>🔍</div>
-              <h3 style={{ color: 'var(--navy)', marginBottom: 8 }}>No products found</h3>
-              <p style={{ color: 'var(--text-muted)', marginBottom: 24 }}>Check back soon for new arrivals</p>
+              <h3 style={{ color: '#ffffff', marginBottom: 8 }}>No products found</h3>
+              <p style={{ color: 'rgba(255, 255, 255, 0.65)', marginBottom: 24 }}>Check back soon for new arrivals</p>
             </div>
           ) : (
             <div className="collection-products-grid">
