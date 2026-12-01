@@ -75,6 +75,16 @@ const Navbar = () => {
 
           {/* Actions */}
           <div className="nav-actions">
+            {userInfo?.isAdmin && (
+              <Link
+                to="/admin"
+                className="btn btn-primary btn-sm"
+                style={{ fontSize: 12, padding: '6px 12px' }}
+              >
+                Admin Panel
+              </Link>
+            )}
+
             {/* Search */}
             <button className="nav-action-btn" onClick={() => setSearchOpen(!searchOpen)} title="Search">
               <FiSearch />
@@ -100,6 +110,15 @@ const Navbar = () => {
                   <FiUser />
                 </button>
                 <div className="nav-dropdown" style={{ right: 0, left: 'auto', transform: 'none' }}>
+                  <div style={{
+                    padding: '8px 16px',
+                    borderBottom: '1px solid rgba(201, 168, 76, 0.2)',
+                    fontSize: 12,
+                    color: 'var(--gold)',
+                    fontWeight: 600,
+                  }}>
+                    {userInfo.name} ({userInfo.isAdmin ? 'Admin' : 'User'})
+                  </div>
                   <Link to="/profile">👤 My Profile</Link>
                   <Link to="/orders">📋 My Orders</Link>
                   {userInfo.isAdmin && <Link to="/admin">⚙️ Admin Panel</Link>}
@@ -191,6 +210,9 @@ const Navbar = () => {
               <>
                 <Link to="/profile" className="mobile-menu-link" onClick={() => setMobileOpen(false)}>My Profile</Link>
                 <Link to="/orders" className="mobile-menu-link" onClick={() => setMobileOpen(false)}>My Orders</Link>
+                {userInfo.isAdmin && (
+                  <Link to="/admin" className="mobile-menu-link" style={{ color: 'var(--gold)' }} onClick={() => setMobileOpen(false)}>Admin Panel</Link>
+                )}
                 <a className="mobile-menu-link" style={{ color: '#ef4444', cursor: 'pointer' }} onClick={handleLogout}>Logout</a>
               </>
             ) : (

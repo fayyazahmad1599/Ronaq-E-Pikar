@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { FiInstagram, FiFacebook, FiTwitter, FiYoutube, FiPhone, FiMail, FiMapPin } from 'react-icons/fi';
+import { FaWhatsapp } from 'react-icons/fa';
 import RpLogo from './RpLogo';
 
 const Footer = () => {
@@ -31,6 +32,16 @@ const Footer = () => {
                 <a href="#" className="social-btn"><FiFacebook /></a>
                 <a href="#" className="social-btn"><FiTwitter /></a>
                 <a href="#" className="social-btn"><FiYoutube /></a>
+                <a
+                  href="https://wa.me/923001234567"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="social-btn"
+                  aria-label="WhatsApp"
+                  title="Chat on WhatsApp"
+                >
+                  <FaWhatsapp />
+                </a>
               </div>
               <div className="footer-newsletter" style={{ marginTop: 14 }}>
                 <div className="footer-col-title">Newsletter</div>
@@ -88,6 +99,19 @@ const Footer = () => {
               <div className="footer-contact-item">
                 <FiPhone className="footer-contact-icon" />
                 <div className="footer-contact-text">+92 300 1234567<br />+92 42 35761234</div>
+              </div>
+              <div className="footer-contact-item">
+                <FaWhatsapp className="footer-contact-icon" />
+                <div className="footer-contact-text">
+                  <a
+                    href="https://wa.me/923001234567"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{ color: 'inherit', textDecoration: 'none' }}
+                  >
+                    +92 300 1234567 (WhatsApp)
+                  </a>
+                </div>
               </div>
               <div className="footer-contact-item">
                 <FiMail className="footer-contact-icon" />

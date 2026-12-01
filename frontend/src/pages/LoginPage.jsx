@@ -26,7 +26,7 @@ const LoginPage = () => {
       const { data } = await API.post('/users/login', { email, password });
       dispatch(setCredentials(data));
       toast.success(`Welcome back, ${data.name}!`);
-      navigate('/');
+      navigate(data.isAdmin ? '/admin' : '/');
     } catch (err) {
       setError(err.response?.data?.message || 'Invalid email or password');
     } finally {
@@ -136,6 +136,7 @@ const LoginPage = () => {
             <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--gold)', marginBottom: 8 }}>Demo Credentials:</div>
             <div style={{ fontSize: 12, color: 'rgba(255, 255, 255, 0.7)' }}>
               <div>Admin: <code>admin@ronaqepikar.com</code> / <code>admin123</code></div>
+              <div style={{ marginTop: 4 }}>User: <code>ali@example.com</code> / <code>test123</code></div>
             </div>
           </div>
         </div>
