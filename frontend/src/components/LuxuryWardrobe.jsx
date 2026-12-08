@@ -230,6 +230,7 @@ const LuxuryWardrobe = ({
         color,
       })
     );
+    window.dispatchEvent(new Event('open-cart'));
     toast.success(`${product.name} added to cart!`, {
       style: { background: '#0e1726', color: '#ffffff', border: '1px solid #c9a84c' },
       iconTheme: { primary: '#c9a84c', secondary: '#0e1726' },

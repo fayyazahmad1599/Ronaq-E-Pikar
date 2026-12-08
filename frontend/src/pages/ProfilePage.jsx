@@ -1,18 +1,19 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import API from '../api/axios';
-import { setCredentials } from '../store/authSlice';
-import { logout } from '../store/authSlice';
+import { setCredentials, logout } from '../store/authSlice';
 import toast from 'react-hot-toast';
-import { FiUser, FiPackage, FiHeart, FiSettings, FiLogOut } from 'react-icons/fi';
+import { FiUser, FiPackage, FiHeart, FiLogOut } from 'react-icons/fi';
+import ProductCard from '../components/ProductCard';
 
-const ProfilePage = () => {
+const ProfilePage = ({ initialTab = 'profile' }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { userInfo } = useSelector((state) => state.auth);
-  const [activeTab, setActiveTab] = useState('profile');
+  const [activeTab, setActiveTab] = useState(initialTab);
   const [orders, setOrders] = useState([]);
+  const [wishlistItems, setWishlistItems] = useState([]);
   const [loading, setLoading] = useState(false);
   const [form, setForm] = useState({
     name: userInfo?.name || '',
@@ -23,11 +24,10 @@ const ProfilePage = () => {
   });
 
   useEffect(() => {
-    if (!userInfo) { navigate('/login'); return; }
-    if (activeTab === 'orders') fetchOrders();
-  }, [activeTab, userInfo]);
+    setActiveTab(initialTab);
+  }, [initialTab]);
 
-  const fetchOrders = async () => {
+  const fetchOrders = useCallback(async () => {
     setLoading(true);
     try {
       const { data } = await API.get('/orders/myorders');
@@ -37,7 +37,25 @@ const ProfilePage = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
+
+  const fetchWishlist = useCallback(async () => {
+    setLoading(true);
+    try {
+      const { data } = await API.get('/users/wishlist');
+      setWishlistItems(data || []);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!userInfo) { navigate('/login'); return; }
+    if (activeTab === 'orders') fetchOrders();
+    if (activeTab === 'wishlist') fetchWishlist();
+  }, [activeTab, userInfo, navigate, fetchOrders, fetchWishlist]);
 
   const handleUpdateProfile = async (e) => {
     e.preventDefault();
@@ -187,11 +205,26 @@ const ProfilePage = () => {
 
             {/* Wishlist Tab */}
             {activeTab === 'wishlist' && (
-              <div style={{ textAlign: 'center', padding: '60px 0' }}>
-                <div style={{ fontSize: 48, marginBottom: 16 }}>❤️</div>
-                <h3 style={{ color: '#ffffff', marginBottom: 8 }}>Your Wishlist</h3>
-                <p style={{ color: 'rgba(255, 255, 255, 0.65)', marginBottom: 24 }}>Save your favorite items while shopping</p>
-                <Link to="/" className="btn btn-primary">Browse Collection</Link>
+              <div>
+                <h2 style={{ fontFamily: 'Playfair Display', color: '#ffffff', marginBottom: 24 }}>
+                  My Wishlist ({wishlistItems.length})
+                </h2>
+                {loading ? (
+                  <div className="loader-wrap"><div className="loader" /></div>
+                ) : wishlistItems.length === 0 ? (
+                  <div style={{ textAlign: 'center', padding: '60px 0' }}>
+                    <div style={{ fontSize: 48, marginBottom: 16 }}>❤️</div>
+                    <h3 style={{ color: '#ffffff', marginBottom: 8 }}>Your Wishlist is Empty</h3>
+                    <p style={{ color: 'rgba(255, 255, 255, 0.65)', marginBottom: 24 }}>Save your favorite items while shopping</p>
+                    <Link to="/products" className="btn btn-primary">Browse Collection</Link>
+                  </div>
+                ) : (
+                  <div className="collection-products-grid">
+                    {wishlistItems.map((product) => (
+                      <ProductCard key={product._id} product={product} />
+                    ))}
+                  </div>
+                )}
               </div>
             )}
           </div>

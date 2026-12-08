@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import API from '../api/axios';
 import { setCredentials } from '../store/authSlice';
@@ -14,6 +14,8 @@ const RegisterPage = () => {
 
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const redirect = searchParams.get('redirect');
 
   const onChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
@@ -35,7 +37,7 @@ const RegisterPage = () => {
       });
       dispatch(setCredentials(data));
       toast.success('Account created successfully!');
-      navigate('/');
+      navigate(redirect || '/');
     } catch (err) {
       setError(err.response?.data?.message || 'Registration failed');
     } finally {
@@ -127,7 +129,7 @@ const RegisterPage = () => {
           </form>
 
           <div className="auth-switch">
-            Already have an account? <Link to="/login">Sign In</Link>
+            Already have an account? <Link to={redirect ? `/login?redirect=${encodeURIComponent(redirect)}` : '/login'}>Sign In</Link>
           </div>
         </div>
       </div>

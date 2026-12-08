@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import API from '../api/axios';
 import { setCredentials } from '../store/authSlice';
@@ -17,6 +17,8 @@ const LoginPage = () => {
 
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const redirect = searchParams.get('redirect');
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -26,7 +28,7 @@ const LoginPage = () => {
       const { data } = await API.post('/users/login', { email, password });
       dispatch(setCredentials(data));
       toast.success(`Welcome back, ${data.name}!`);
-      navigate(data.isAdmin ? '/admin' : '/');
+      navigate(redirect || (data.isAdmin ? '/admin' : '/'));
     } catch (err) {
       setError(err.response?.data?.message || 'Invalid email or password');
     } finally {
@@ -125,7 +127,7 @@ const LoginPage = () => {
           </form>
 
           <div className="auth-switch">
-            Don't have an account? <Link to="/register">Create Account</Link>
+            Don't have an account? <Link to={redirect ? `/register?redirect=${encodeURIComponent(redirect)}` : '/register'}>Create Account</Link>
           </div>
 
           {/* Demo Credentials */}

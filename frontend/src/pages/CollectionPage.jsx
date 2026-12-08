@@ -2,7 +2,6 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import API from '../api/axios';
 import ProductCard from '../components/ProductCard';
-import { FiFilter, FiGrid, FiList, FiX } from 'react-icons/fi';
 
 const MEN_IMG = 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=1200&q=80';
 const WOMEN_IMG = 'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=1200&q=80';
@@ -19,40 +18,35 @@ const CollectionPage = ({ category }) => {
   const [loading, setLoading] = useState(true);
   const [count, setCount] = useState(0);
   const [pages, setPages] = useState(1);
-  const [gridView, setGridView] = useState(true);
-  const [filtersOpen, setFiltersOpen] = useState(false);
 
-  // Filter state
-  const [selectedSizes, setSelectedSizes] = useState([]);
-  const [selectedSubCats, setSelectedSubCats] = useState([]);
-  const [priceRange, setPriceRange] = useState([1500, 12000]);
+  const [selectedSubCat, setSelectedSubCat] = useState(searchParams.get('subCategory') || '');
   const [sort, setSort] = useState('newest');
   const pageNum = Number(searchParams.get('page')) || 1;
 
   const subCategories = isMen
     ? ['Kurta', 'Shalwar Kameez', 'Waistcoat', 'Suit', 'Casual Wear']
     : isWomen
-    ? ['Lawn Suit', 'Chiffon', 'Formal', 'Stitched', 'Unstitched', 'Winter Collection', 'New Arrivals', 'Accessories', 'Sale']
+    ? ['Lawn Suit', 'Chiffon', 'Formal', 'Stitched', 'Unstitched', 'Winter Collection']
     : isLuxury
     ? ['Formal', 'Chiffon', 'Stitched', 'Suit']
     : isWedding
     ? ['Formal', 'Chiffon', 'Stitched', 'Kurta']
     : ['Kurta', 'Shalwar Kameez', 'Waistcoat', 'Suit', 'Lawn Suit', 'Chiffon', 'Formal', 'Stitched'];
 
-  const sizes = isMen
-    ? ['S', 'M', 'L', 'XL', 'XXL', '38', '40', '42', '44', '46', '48', '50']
-    : ['S', 'M', 'L', 'XL', 'XXL', '6', '8', '10', '12', '14', '16', '18', '26', '28', '30', '32', '34', '36', '38', '40', '42'];
-
   const fetchProducts = useCallback(async () => {
     setLoading(true);
     try {
       const sortMap = { newest: '', price_asc: 'price_asc', price_desc: 'price_desc', rating: 'rating' };
       const keywordFilter = searchParams.get('keyword') || (isLuxury ? 'Collection' : isWedding ? 'Festive' : '');
+      const subCatFilter = selectedSubCat || searchParams.get('subCategory') || '';
       const params = new URLSearchParams({
         ...(currentCategory && currentCategory !== 'All' && !isLuxury && !isWedding && { category: currentCategory }),
         ...(keywordFilter && { keyword: keywordFilter }),
+        ...(subCatFilter && { subCategory: subCatFilter }),
         ...(searchParams.get('newArrival') && { newArrival: 'true' }),
+        ...(searchParams.get('featured') && { featured: 'true' }),
         ...(searchParams.get('sale') && { sale: 'true' }),
+        ...(sortMap[sort] && { sort: sortMap[sort] }),
         pageSize: 40,
         pageNumber: pageNum,
       });
@@ -65,23 +59,11 @@ const CollectionPage = ({ category }) => {
     } finally {
       setLoading(false);
     }
-  }, [currentCategory, searchParams, pageNum, priceRange, sort, selectedSubCats]);
+  }, [currentCategory, isLuxury, isWedding, searchParams, pageNum, sort, selectedSubCat]);
 
-  useEffect(() => { fetchProducts(); }, [fetchProducts]);
-
-  const toggleSize = (size) => setSelectedSizes((prev) =>
-    prev.includes(size) ? prev.filter((s) => s !== size) : [...prev, size]
-  );
-  const toggleSubCat = (cat) => setSelectedSubCats((prev) =>
-    prev.includes(cat) ? prev.filter((c) => c !== cat) : [...prev, cat]
-  );
-
-  const clearFilters = () => {
-    setSelectedSizes([]);
-    setSelectedSubCats([]);
-    setPriceRange([1500, 12000]);
-    setSort('newest');
-  };
+  useEffect(() => {
+    fetchProducts();
+  }, [fetchProducts]);
 
   return (
     <div>
@@ -102,7 +84,7 @@ const CollectionPage = ({ category }) => {
             {isMen ? 'MEN COLLECTION' : isWomen ? 'WOMEN COLLECTION' : isLuxury ? 'LUXURY COLLECTION' : isWedding ? 'THE WEDDING EDIT' : 'OUR COLLECTIONS'}
           </div>
           <h1>
-            {isMen ? "Men's Fashion" : isWomen ? "Women's Fashion" : isLuxury ? "Luxury Pret & Formals" : isWedding ? "Wedding & Festive Edit" : "Complete Collection"}
+            {isMen ? "Men's Fashion" : isWomen ? "Women's Fashion" : isLuxury ? 'Luxury Pret & Formals' : isWedding ? 'Wedding & Festive Edit' : 'Complete Collection'}
           </h1>
           <p>
             {isMen
@@ -116,7 +98,6 @@ const CollectionPage = ({ category }) => {
               : 'Discover premium clothing collections for men and women.'}
           </p>
         </div>
-        {/* Decorative italic text */}
         <div style={{
           position: 'absolute', right: 60, bottom: 40, textAlign: 'right',
           fontFamily: 'Cormorant Garamond, serif', fontStyle: 'italic',
@@ -129,13 +110,51 @@ const CollectionPage = ({ category }) => {
 
       <div className="section-sm">
         <div className="container">
+          {/* Filter & Sort Bar */}
+          <div style={{
+            display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center',
+            gap: 12, marginBottom: 24, paddingBottom: 16, borderBottom: '1px solid rgba(201,168,76,0.2)',
+          }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
+              <button
+                className={`btn btn-sm ${!selectedSubCat ? 'btn-primary' : 'btn-outline'}`}
+                onClick={() => setSelectedSubCat('')}
+              >
+                All ({count})
+              </button>
+              {subCategories.map((sub) => (
+                <button
+                  key={sub}
+                  className={`btn btn-sm ${selectedSubCat === sub ? 'btn-primary' : 'btn-outline'}`}
+                  onClick={() => setSelectedSubCat(selectedSubCat === sub ? '' : sub)}
+                >
+                  {sub}
+                </button>
+              ))}
+            </div>
+            <select
+              className="sort-select"
+              value={sort}
+              onChange={(e) => setSort(e.target.value)}
+              aria-label="Sort products"
+            >
+              <option value="newest">Newest First</option>
+              <option value="price_asc">Price: Low to High</option>
+              <option value="price_desc">Price: High to Low</option>
+              <option value="rating">Top Rated</option>
+            </select>
+          </div>
+
           {loading ? (
             <div className="loader-wrap"><div className="loader" /></div>
           ) : products.length === 0 ? (
             <div style={{ textAlign: 'center', padding: '60px 0' }}>
               <div style={{ fontSize: 48, marginBottom: 16 }}>🔍</div>
               <h3 style={{ color: '#ffffff', marginBottom: 8 }}>No products found</h3>
-              <p style={{ color: 'rgba(255, 255, 255, 0.65)', marginBottom: 24 }}>Check back soon for new arrivals</p>
+              <p style={{ color: 'rgba(255, 255, 255, 0.65)', marginBottom: 24 }}>Try clearing filters or check back soon</p>
+              {selectedSubCat && (
+                <button className="btn btn-primary btn-sm" onClick={() => setSelectedSubCat('')}>Show All</button>
+              )}
             </div>
           ) : (
             <div className="collection-products-grid">

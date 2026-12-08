@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { addToCart } from '../store/cartSlice';
+import { setCredentials } from '../store/authSlice';
 import { FiHeart, FiEye, FiShoppingBag } from 'react-icons/fi';
 import { AiFillStar, AiOutlineStar } from 'react-icons/ai';
 import toast from 'react-hot-toast';
@@ -40,7 +41,15 @@ const ProductCard = ({ product }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { userInfo } = useSelector((state) => state.auth);
-  const [wishlisted, setWishlisted] = useState(false);
+  const [wishlisted, setWishlisted] = useState(
+    Boolean(userInfo?.wishlist?.some((id) => id === product._id || id?._id === product._id))
+  );
+
+  useEffect(() => {
+    setWishlisted(
+      Boolean(userInfo?.wishlist?.some((id) => id === product._id || id?._id === product._id))
+    );
+  }, [userInfo, product._id]);
 
   const handleAddToCart = (e) => {
     e.preventDefault();
@@ -48,6 +57,7 @@ const ProductCard = ({ product }) => {
     const size = product.sizes?.[0] || 'M';
     const color = product.colors?.[0] || '';
     dispatch(addToCart({ ...product, qty: 1, size, color }));
+    window.dispatchEvent(new Event('open-cart'));
     toast.success(`${product.name} added to cart!`, {
       style: { background: '#1a2744', color: 'white' },
       iconTheme: { primary: '#c9a84c', secondary: 'white' },
@@ -63,9 +73,11 @@ const ProductCard = ({ product }) => {
       return;
     }
     try {
-      await API.put(`/users/wishlist/${product._id}`);
-      setWishlisted(!wishlisted);
-      toast.success(wishlisted ? 'Removed from wishlist' : 'Added to wishlist!');
+      const { data } = await API.put(`/users/wishlist/${product._id}`);
+      const nextState = !wishlisted;
+      setWishlisted(nextState);
+      dispatch(setCredentials({ ...userInfo, wishlist: data.wishlist }));
+      toast.success(nextState ? 'Added to wishlist!' : 'Removed from wishlist');
     } catch {
       toast.error('Something went wrong');
     }

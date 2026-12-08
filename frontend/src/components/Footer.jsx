@@ -3,9 +3,27 @@ import { Link } from 'react-router-dom';
 import { FiInstagram, FiFacebook, FiTwitter, FiYoutube, FiPhone, FiMail, FiMapPin } from 'react-icons/fi';
 import { FaWhatsapp } from 'react-icons/fa';
 import RpLogo from './RpLogo';
+import API from '../api/axios';
+import toast from 'react-hot-toast';
 
 const Footer = () => {
   const [email, setEmail] = React.useState('');
+  const [subscribing, setSubscribing] = React.useState(false);
+
+  const handleSubscribe = async (e) => {
+    e.preventDefault();
+    if (!email.trim()) return;
+    setSubscribing(true);
+    try {
+      const { data } = await API.post('/newsletter', { email });
+      toast.success(data.message || 'Subscribed!');
+      setEmail('');
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Subscription failed');
+    } finally {
+      setSubscribing(false);
+    }
+  };
 
   return (
     <footer className="footer">
@@ -28,10 +46,10 @@ const Footer = () => {
                 craftsmanship for men and women across Pakistan.
               </p>
               <div className="footer-social">
-                <a href="#" className="social-btn"><FiInstagram /></a>
-                <a href="#" className="social-btn"><FiFacebook /></a>
-                <a href="#" className="social-btn"><FiTwitter /></a>
-                <a href="#" className="social-btn"><FiYoutube /></a>
+                <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" className="social-btn" aria-label="Instagram"><FiInstagram /></a>
+                <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" className="social-btn" aria-label="Facebook"><FiFacebook /></a>
+                <a href="https://twitter.com" target="_blank" rel="noopener noreferrer" className="social-btn" aria-label="Twitter"><FiTwitter /></a>
+                <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" className="social-btn" aria-label="YouTube"><FiYoutube /></a>
                 <a
                   href="https://wa.me/923001234567"
                   target="_blank"
@@ -48,16 +66,19 @@ const Footer = () => {
                 <p style={{ fontSize: 12, color: 'rgba(255,255,255,0.6)', marginBottom: 6 }}>
                   Get updates on new arrivals & exclusive offers
                 </p>
-                <div className="newsletter-input-wrap">
+                <form className="newsletter-input-wrap" onSubmit={handleSubscribe}>
                   <input
                     type="email"
                     placeholder="Your email address"
                     className="newsletter-input"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
+                    required
                   />
-                  <button className="newsletter-btn">Subscribe</button>
-                </div>
+                  <button type="submit" className="newsletter-btn" disabled={subscribing}>
+                    {subscribing ? '...' : 'Subscribe'}
+                  </button>
+                </form>
               </div>
             </div>
 
@@ -81,11 +102,11 @@ const Footer = () => {
               <div className="footer-links">
                 <Link to="/about" className="footer-link">→ About Us</Link>
                 <Link to="/contact" className="footer-link">→ Contact Us</Link>
-                <a href="#" className="footer-link">→ Size Guide</a>
-                <a href="#" className="footer-link">→ Fabric Guide</a>
-                <a href="#" className="footer-link">→ Shipping Policy</a>
-                <a href="#" className="footer-link">→ Return Policy</a>
-                <a href="#" className="footer-link">→ Privacy Policy</a>
+                <Link to="/size-guide" className="footer-link">→ Size Guide</Link>
+                <Link to="/fabric-guide" className="footer-link">→ Fabric Guide</Link>
+                <Link to="/shipping-policy" className="footer-link">→ Shipping Policy</Link>
+                <Link to="/return-policy" className="footer-link">→ Return Policy</Link>
+                <Link to="/privacy-policy" className="footer-link">→ Privacy Policy</Link>
               </div>
             </div>
 

@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import React, { useState, useEffect, useCallback } from 'react';
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import API from '../api/axios';
 import { addToCart } from '../store/cartSlice';
+import { setCredentials } from '../store/authSlice';
 import { FiShoppingBag, FiHeart, FiShare2, FiChevronRight } from 'react-icons/fi';
 import { AiFillStar, AiOutlineStar } from 'react-icons/ai';
 import toast from 'react-hot-toast';
@@ -31,6 +32,7 @@ const Stars = ({ rating, size = 16 }) => (
 const ProductDetailPage = () => {
   const { id } = useParams();
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const { userInfo } = useSelector((state) => state.auth);
 
   const [product, setProduct] = useState(null);
@@ -40,30 +42,87 @@ const ProductDetailPage = () => {
   const [selectedSize, setSelectedSize] = useState('');
   const [selectedColor, setSelectedColor] = useState('');
   const [qty, setQty] = useState(1);
+  const [reviewRating, setReviewRating] = useState(5);
+  const [reviewComment, setReviewComment] = useState('');
+  const [submittingReview, setSubmittingReview] = useState(false);
+
+  const fetchProduct = useCallback(async () => {
+    try {
+      setLoading(true);
+      const { data } = await API.get(`/products/${id}`);
+      setProduct(data);
+      setSelectedSize(data.sizes?.[0] || '');
+      setSelectedColor(data.colors?.[0] || '');
+      const rel = await API.get(`/products?category=${data.category}&pageSize=4`);
+      setRelated(rel.data.products?.filter((p) => p._id !== id) || []);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  }, [id]);
 
   useEffect(() => {
-    const fetchProduct = async () => {
-      try {
-        setLoading(true);
-        const { data } = await API.get(`/products/${id}`);
-        setProduct(data);
-        setSelectedSize(data.sizes?.[0] || '');
-        setSelectedColor(data.colors?.[0] || '');
-        // Fetch related
-        const rel = await API.get(`/products?category=${data.category}&pageSize=4`);
-        setRelated(rel.data.products?.filter((p) => p._id !== id) || []);
-      } catch (err) {
-        console.error(err);
-      } finally {
-        setLoading(false);
-      }
-    };
     fetchProduct();
-  }, [id]);
+  }, [fetchProduct]);
+
+  const isWishlisted = Boolean(
+    userInfo?.wishlist?.some((w) => w === product?._id || w?._id === product?._id)
+  );
+
+  const handleToggleWishlist = async () => {
+    if (!userInfo) {
+      toast.error('Please login to save to wishlist');
+      navigate(`/login?redirect=/product/${id}`);
+      return;
+    }
+    try {
+      const { data } = await API.put(`/users/wishlist/${product._id}`);
+      dispatch(setCredentials({ ...userInfo, wishlist: data.wishlist }));
+      toast.success(isWishlisted ? 'Removed from wishlist' : 'Added to wishlist!');
+    } catch {
+      toast.error('Failed to update wishlist');
+    }
+  };
+
+  const handleShare = async () => {
+    const url = window.location.href;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: product.name, url });
+      } else {
+        await navigator.clipboard.writeText(url);
+        toast.success('Product link copied to clipboard!');
+      }
+    } catch {
+      // User cancelled native share sheet
+    }
+  };
+
+  const handleReviewSubmit = async (e) => {
+    e.preventDefault();
+    if (!userInfo) {
+      toast.error('Please login to submit a review');
+      navigate(`/login?redirect=/product/${id}`);
+      return;
+    }
+    setSubmittingReview(true);
+    try {
+      await API.post(`/products/${id}/reviews`, { rating: reviewRating, comment: reviewComment });
+      toast.success('Thank you! Review added.');
+      setReviewComment('');
+      fetchProduct();
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Could not submit review');
+    } finally {
+      setSubmittingReview(false);
+    }
+  };
 
   const handleAddToCart = () => {
     if (!selectedSize) { toast.error('Please select a size'); return; }
     dispatch(addToCart({ ...product, qty, size: selectedSize, color: selectedColor }));
+    window.dispatchEvent(new Event('open-cart'));
     toast.success(`${product.name} added to cart!`, {
       style: { background: '#1a2744', color: 'white' },
       iconTheme: { primary: '#c9a84c', secondary: 'white' },
@@ -205,15 +264,92 @@ const ProductDetailPage = () => {
                   <FiShoppingBag size={17} />
                   <span>Add to Bag</span>
                 </button>
-                <button className="btn-icon-luxury" title="Wishlist">
-                  <FiHeart size={17} />
+                <button
+                  className="btn-icon-luxury"
+                  title={isWishlisted ? 'Remove from Wishlist' : 'Add to Wishlist'}
+                  onClick={handleToggleWishlist}
+                  style={isWishlisted ? { color: '#ef4444', borderColor: '#ef4444' } : undefined}
+                >
+                  <FiHeart size={17} fill={isWishlisted ? '#ef4444' : 'none'} />
                 </button>
-                <button className="btn-icon-luxury" title="Share">
+                <button className="btn-icon-luxury" title="Share" onClick={handleShare}>
                   <FiShare2 size={17} />
                 </button>
               </div>
+
+              {product.fabric && (
+                <div style={{ marginTop: 18, fontSize: 13.5, color: 'rgba(255,255,255,0.72)' }}>
+                  <strong style={{ color: 'var(--gold)' }}>Fabric:</strong> {product.fabric}
+                </div>
+              )}
+              {product.description && (
+                <p style={{ marginTop: 12, fontSize: 14, color: 'rgba(255,255,255,0.75)', lineHeight: 1.7 }}>
+                  {product.description}
+                </p>
+              )}
             </div>
           </div>
+
+          {/* Reviews Section */}
+          <div style={{ marginTop: 56, paddingTop: 40, borderTop: '1px solid rgba(201,168,76,0.2)' }}>
+            <h2 style={{ fontFamily: 'Playfair Display', color: '#ffffff', marginBottom: 24 }}>
+              Customer Reviews ({product.numReviews || 0})
+            </h2>
+            <div className="checkout-grid">
+              <div>
+                {(!product.reviews || product.reviews.length === 0) ? (
+                  <p style={{ color: 'rgba(255,255,255,0.6)', fontSize: 14 }}>No reviews yet. Be the first to review this piece!</p>
+                ) : (
+                  <div style={{ display: 'grid', gap: 14 }}>
+                    {product.reviews.map((rev) => (
+                      <div key={rev._id} style={{ background: 'rgba(15,26,46,0.85)', border: '1px solid rgba(201,168,76,0.2)', borderRadius: 12, padding: 16 }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
+                          <strong style={{ color: '#ffffff', fontSize: 14 }}>{rev.name}</strong>
+                          <Stars rating={rev.rating} size={14} />
+                        </div>
+                        <p style={{ color: 'rgba(255,255,255,0.75)', fontSize: 13.5 }}>{rev.comment}</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div style={{ background: 'rgba(15,26,46,0.85)', border: '1px solid rgba(201,168,76,0.25)', borderRadius: 14, padding: 22 }}>
+                <h3 style={{ fontFamily: 'Playfair Display', color: 'var(--gold)', marginBottom: 14, fontSize: '1.15rem' }}>Write a Review</h3>
+                <form onSubmit={handleReviewSubmit}>
+                  <div className="input-group">
+                    <label>Rating</label>
+                    <select className="form-input" value={reviewRating} onChange={(e) => setReviewRating(Number(e.target.value))}>
+                      <option value={5}>5 - Excellent</option>
+                      <option value={4}>4 - Very Good</option>
+                      <option value={3}>3 - Good</option>
+                      <option value={2}>2 - Fair</option>
+                      <option value={1}>1 - Poor</option>
+                    </select>
+                  </div>
+                  <div className="input-group">
+                    <label>Your Comment</label>
+                    <textarea className="form-input" rows={3} value={reviewComment} onChange={(e) => setReviewComment(e.target.value)} required placeholder="Share your thoughts on fabric & fit..." />
+                  </div>
+                  <button type="submit" className="btn btn-primary btn-sm" disabled={submittingReview}>
+                    {submittingReview ? 'Submitting...' : 'Submit Review'}
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          {/* Related Products */}
+          {related.length > 0 && (
+            <div style={{ marginTop: 56 }}>
+              <h2 style={{ fontFamily: 'Playfair Display', color: '#ffffff', marginBottom: 24 }}>You May Also Like</h2>
+              <div className="collection-products-grid">
+                {related.slice(0, 4).map((item) => (
+                  <ProductCard key={item._id} product={item} />
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>

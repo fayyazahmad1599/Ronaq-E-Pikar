@@ -99,6 +99,14 @@ const getHash = (str = '') => {
   return str.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
 };
 
+const API_ORIGIN = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api').replace(/\/api\/?$/, '');
+
+export const resolveImageUrl = (url) => {
+  if (!url) return '';
+  if (url.startsWith('/uploads/')) return `${API_ORIGIN}${url}`;
+  return url;
+};
+
 export const getProductImage = (product, fallbackIndex = 0) => {
   if (!product) return MEN_IMAGES[0];
 
@@ -110,7 +118,7 @@ export const getProductImage = (product, fallbackIndex = 0) => {
 
   // 2. Check if product already has an image from database
   if (product.images && product.images.length > 0 && product.images[0] && !product.images[0].includes('placehold.co')) {
-    return product.images[0];
+    return resolveImageUrl(product.images[0]);
   }
 
   // 3. Fallback strictly based on category
@@ -133,7 +141,7 @@ export const getProductImages = (product) => {
 
   // 2. Check if product already has images
   if (product.images && product.images.length > 0 && !product.images[0]?.includes('placehold.co')) {
-    return product.images;
+    return product.images.map(resolveImageUrl);
   }
 
   // 3. Category fallback

@@ -17,7 +17,14 @@ router.get(
       ? { name: { $regex: req.query.keyword, $options: 'i' } }
       : {};
     const category = req.query.category ? { category: req.query.category } : {};
-    const subCategory = req.query.subCategory ? { subCategory: req.query.subCategory } : {};
+    const subCategoryList = req.query.subCategory
+      ? req.query.subCategory.split(',').map((s) => s.trim()).filter(Boolean)
+      : [];
+    const subCategory = subCategoryList.length > 0 ? { subCategory: { $in: subCategoryList } } : {};
+    const sizeList = req.query.size
+      ? req.query.size.split(',').map((s) => s.trim()).filter(Boolean)
+      : [];
+    const sizes = sizeList.length > 0 ? { sizes: { $in: sizeList } } : {};
     const minPrice = req.query.minPrice ? { price: { $gte: Number(req.query.minPrice) } } : {};
     const maxPrice = req.query.maxPrice
       ? { price: { ...minPrice.price, $lte: Number(req.query.maxPrice) } }
@@ -30,6 +37,7 @@ router.get(
       ...keyword,
       ...category,
       ...subCategory,
+      ...sizes,
       ...isFeatured,
       ...isNewArrival,
       ...isSale,

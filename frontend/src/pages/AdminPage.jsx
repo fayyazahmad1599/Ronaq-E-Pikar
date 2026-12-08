@@ -1,10 +1,27 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import API from '../api/axios';
 import toast from 'react-hot-toast';
 import RpLogo from '../components/RpLogo';
-import { FiUsers, FiPackage, FiShoppingBag, FiDollarSign, FiPlus, FiEdit, FiTrash2, FiArrowLeft } from 'react-icons/fi';
+import { FiPlus, FiEdit, FiTrash2, FiArrowLeft, FiUpload, FiCheck, FiEye } from 'react-icons/fi';
+
+const EMPTY_PRODUCT = {
+  name: '',
+  description: '',
+  price: '',
+  originalPrice: '',
+  category: 'Men',
+  subCategory: 'Kurta',
+  fabric: '',
+  sizes: 'S,M,L,XL',
+  colors: 'Navy Blue,White',
+  images: '',
+  countInStock: '10',
+  isFeatured: false,
+  isNewArrival: false,
+  isSale: false,
+};
 
 const AdminPage = () => {
   const { userInfo } = useSelector((state) => state.auth);
@@ -13,90 +30,200 @@ const AdminPage = () => {
   const [products, setProducts] = useState([]);
   const [orders, setOrders] = useState([]);
   const [users, setUsers] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [showAddProduct, setShowAddProduct] = useState(false);
-  const [newProduct, setNewProduct] = useState({
-    name: '', description: '', price: '', originalPrice: '',
-    category: 'Men', subCategory: 'Kurta', fabric: '',
-    sizes: 'S,M,L,XL', colors: 'Navy Blue,White',
-    countInStock: '10', isFeatured: false, isNewArrival: false, isSale: false,
+  const [inquiries, setInquiries] = useState([]);
+  const [visitors, setVisitors] = useState([]);
+  const [visitorStats, setVisitorStats] = useState({
+    totalVisitors: 0,
+    todayVisitors: 0,
+    registeredVisitors: 0,
+    guestVisitors: 0,
+    totalVisits: 0,
   });
+  const [loading, setLoading] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [showProductForm, setShowProductForm] = useState(false);
+  const [editingId, setEditingId] = useState(null);
+  const [productForm, setProductForm] = useState(EMPTY_PRODUCT);
 
-  useEffect(() => {
-    if (!userInfo?.isAdmin) { navigate('/'); return; }
-    fetchData();
-  }, [activeTab]);
-
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
     setLoading(true);
     try {
       if (activeTab === 'products' || activeTab === 'dashboard') {
-        const { data } = await API.get('/products?pageSize=50');
+        const { data } = await API.get('/products?pageSize=100');
         setProducts(data.products || []);
       }
       if (activeTab === 'orders' || activeTab === 'dashboard') {
         const { data } = await API.get('/orders');
         setOrders(data || []);
       }
-      if (activeTab === 'users') {
+      if (activeTab === 'users' || activeTab === 'dashboard') {
         const { data } = await API.get('/users');
         setUsers(data || []);
+      }
+      if (activeTab === 'inquiries') {
+        const { data } = await API.get('/contact');
+        setInquiries(data || []);
+      }
+      if (activeTab === 'visitors' || activeTab === 'dashboard') {
+        const { data } = await API.get('/visitors');
+        setVisitors(data.visitors || []);
+        if (data.stats) setVisitorStats(data.stats);
       }
     } catch (err) {
       console.error(err);
     } finally {
       setLoading(false);
     }
+  }, [activeTab]);
+
+  useEffect(() => {
+    if (!userInfo?.isAdmin) {
+      navigate('/');
+      return;
+    }
+    fetchData();
+  }, [activeTab, userInfo, navigate, fetchData]);
+
+  const handleImageUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const formData = new FormData();
+    formData.append('image', file);
+    setUploading(true);
+    try {
+      const { data } = await API.post('/upload', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+      setProductForm((prev) => ({
+        ...prev,
+        images: prev.images ? `${prev.images}, ${data.url}` : data.url,
+      }));
+      toast.success('Image uploaded!');
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Image upload failed');
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const openAddForm = () => {
+    setEditingId(null);
+    setProductForm(EMPTY_PRODUCT);
+    setShowProductForm(true);
+  };
+
+  const openEditForm = (product) => {
+    setEditingId(product._id);
+    setProductForm({
+      name: product.name || '',
+      description: product.description || '',
+      price: String(product.price || ''),
+      originalPrice: product.originalPrice ? String(product.originalPrice) : '',
+      category: product.category || 'Men',
+      subCategory: product.subCategory || 'Kurta',
+      fabric: product.fabric || '',
+      sizes: (product.sizes || []).join(','),
+      colors: (product.colors || []).join(','),
+      images: (product.images || []).join(', '),
+      countInStock: String(product.countInStock ?? 10),
+      isFeatured: Boolean(product.isFeatured),
+      isNewArrival: Boolean(product.isNewArrival),
+      isSale: Boolean(product.isSale),
+    });
+    setShowProductForm(true);
   };
 
   const handleDeleteProduct = async (id) => {
     if (!window.confirm('Delete this product?')) return;
     try {
       await API.delete(`/products/${id}`);
-      setProducts(products.filter((p) => p._id !== id));
+      setProducts((prev) => prev.filter((p) => p._id !== id));
       toast.success('Product deleted');
     } catch {
       toast.error('Failed to delete product');
     }
   };
 
+  const handleSaveProduct = async (e) => {
+    e.preventDefault();
+    const payload = {
+      name: productForm.name,
+      description: productForm.description,
+      price: Number(productForm.price),
+      originalPrice: Number(productForm.originalPrice) || undefined,
+      category: productForm.category,
+      subCategory: productForm.subCategory,
+      fabric: productForm.fabric,
+      countInStock: Number(productForm.countInStock),
+      sizes: productForm.sizes.split(',').map((s) => s.trim()).filter(Boolean),
+      colors: productForm.colors.split(',').map((c) => c.trim()).filter(Boolean),
+      images: productForm.images.split(',').map((u) => u.trim()).filter(Boolean),
+      isFeatured: productForm.isFeatured,
+      isNewArrival: productForm.isNewArrival,
+      isSale: productForm.isSale,
+    };
+    try {
+      if (editingId) {
+        await API.put(`/products/${editingId}`, payload);
+        toast.success('Product updated!');
+      } else {
+        await API.post('/products', payload);
+        toast.success('Product added!');
+      }
+      setShowProductForm(false);
+      setEditingId(null);
+      fetchData();
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to save product');
+    }
+  };
+
   const handleUpdateOrderStatus = async (orderId, status) => {
     try {
-      await API.put(`/orders/${orderId}/status`, { status });
-      setOrders(orders.map((o) => o._id === orderId ? { ...o, status } : o));
+      const { data } = await API.put(`/orders/${orderId}/status`, { status });
+      setOrders((prev) => prev.map((o) => (o._id === orderId ? { ...o, status: data.status, isPaid: data.isPaid } : o)));
       toast.success('Order status updated');
     } catch {
       toast.error('Failed to update status');
     }
   };
 
-  const handleAddProduct = async (e) => {
-    e.preventDefault();
+  const handleMarkOrderPaid = async (orderId) => {
     try {
-      await API.post('/products', {
-        ...newProduct,
-        price: Number(newProduct.price),
-        originalPrice: Number(newProduct.originalPrice) || undefined,
-        countInStock: Number(newProduct.countInStock),
-        sizes: newProduct.sizes.split(',').map((s) => s.trim()),
-        colors: newProduct.colors.split(',').map((c) => c.trim()),
-      });
-      toast.success('Product added!');
-      setShowAddProduct(false);
-      fetchData();
+      const { data } = await API.put(`/orders/${orderId}/pay`, { status: 'Verified by Admin' });
+      setOrders((prev) => prev.map((o) => (o._id === orderId ? { ...o, isPaid: true, status: data.status } : o)));
+      toast.success('Order marked as Paid');
     } catch {
-      toast.error('Failed to add product');
+      toast.error('Failed to mark order as paid');
+    }
+  };
+
+  const handleUpdateInquiry = async (id, status) => {
+    try {
+      const { data } = await API.put(`/contact/${id}`, { status });
+      setInquiries((prev) => prev.map((m) => (m._id === id ? data : m)));
+      toast.success('Inquiry updated');
+    } catch {
+      toast.error('Failed to update inquiry');
     }
   };
 
   const totalRevenue = orders.filter((o) => o.isPaid).reduce((sum, o) => sum + o.totalPrice, 0);
-  const statusClass = { Pending: 'status-pending', Processing: 'status-processing', Shipped: 'status-shipped', Delivered: 'status-delivered', Cancelled: 'status-cancelled' };
+  const statusClass = {
+    Pending: 'status-pending',
+    Processing: 'status-processing',
+    Shipped: 'status-shipped',
+    Delivered: 'status-delivered',
+    Cancelled: 'status-cancelled',
+  };
 
   const navLinks = [
     { id: 'dashboard', label: 'Dashboard', icon: '📊' },
     { id: 'products', label: 'Products', icon: '👗' },
     { id: 'orders', label: 'Orders', icon: '📦' },
     { id: 'users', label: 'Users', icon: '👥' },
+    { id: 'visitors', label: 'Visitors', icon: '👀' },
+    { id: 'inquiries', label: 'Inquiries', icon: '✉️' },
   ];
 
   return (
@@ -134,8 +261,10 @@ const AdminPage = () => {
 
       {/* Content */}
       <div className="admin-content">
+        {loading && <div className="loader-wrap"><div className="loader" /></div>}
+
         {/* Dashboard */}
-        {activeTab === 'dashboard' && (
+        {!loading && activeTab === 'dashboard' && (
           <>
             <div className="admin-header">
               <h1 className="admin-title">Dashboard</h1>
@@ -143,10 +272,11 @@ const AdminPage = () => {
             </div>
             <div className="stats-cards">
               {[
-                { icon: '💰', label: 'Total Revenue', value: `Rs. ${totalRevenue.toLocaleString()}`, color: '#d1fae5' },
+                { icon: '💰', label: 'Paid Revenue', value: `Rs. ${totalRevenue.toLocaleString()}`, color: '#d1fae5' },
                 { icon: '📦', label: 'Total Orders', value: orders.length, color: '#dbeafe' },
                 { icon: '👗', label: 'Total Products', value: products.length, color: '#f3e8ff' },
-                { icon: '👥', label: 'Total Users', value: users.length || '—', color: '#fef3c7' },
+                { icon: '👥', label: 'Total Users', value: users.length, color: '#fef3c7' },
+                { icon: '👀', label: 'Website Visitors', value: visitorStats.totalVisitors, color: '#fde68a' },
               ].map((stat) => (
                 <div key={stat.label} className="stat-card" style={{ borderLeft: `4px solid ${stat.color.replace('ff', 'aa')}` }}>
                   <div className="stat-card-icon">{stat.icon}</div>
@@ -157,7 +287,7 @@ const AdminPage = () => {
             </div>
             {/* Recent Orders */}
             <div style={{ marginBottom: 32 }}>
-              <h2 style={{ fontFamily: 'Playfair Display', color: 'var(--navy)', marginBottom: 20 }}>Recent Orders</h2>
+              <h2 style={{ fontFamily: 'Playfair Display', color: 'var(--gold)', marginBottom: 20 }}>Recent Orders</h2>
               <div className="data-table">
                 <table>
                   <thead>
@@ -172,10 +302,10 @@ const AdminPage = () => {
                   <tbody>
                     {orders.slice(0, 5).map((order) => (
                       <tr key={order._id}>
-                        <td>#{order._id.slice(-8).toUpperCase()}</td>
+                        <td><Link to={`/order/${order._id}`} style={{ color: 'var(--gold)' }}>#{order._id.slice(-8).toUpperCase()}</Link></td>
                         <td>{order.user?.name || 'N/A'}</td>
                         <td>Rs. {order.totalPrice?.toLocaleString()}</td>
-                        <td>{order.paymentMethod}</td>
+                        <td>{order.paymentMethod} {order.isPaid ? '✅' : '⏳'}</td>
                         <td><span className={`order-status-badge ${statusClass[order.status]}`}>{order.status}</span></td>
                       </tr>
                     ))}
@@ -187,61 +317,79 @@ const AdminPage = () => {
         )}
 
         {/* Products */}
-        {activeTab === 'products' && (
+        {!loading && activeTab === 'products' && (
           <>
             <div className="admin-header">
               <h1 className="admin-title">Products ({products.length})</h1>
-              <button className="btn btn-primary btn-sm" onClick={() => setShowAddProduct(true)}>
+              <button className="btn btn-primary btn-sm" onClick={openAddForm}>
                 <FiPlus /> Add Product
               </button>
             </div>
 
-            {/* Add Product Form */}
-            {showAddProduct && (
+            {showProductForm && (
               <div style={{ background: 'rgba(15, 26, 46, 0.85)', borderRadius: 12, padding: 24, marginBottom: 24, border: '1px solid rgba(201, 168, 76, 0.25)' }}>
-                <h3 style={{ fontFamily: 'Playfair Display', color: '#ffffff', marginBottom: 20 }}>Add New Product</h3>
-                <form onSubmit={handleAddProduct}>
+                <h3 style={{ fontFamily: 'Playfair Display', color: '#ffffff', marginBottom: 20 }}>
+                  {editingId ? 'Edit Product' : 'Add New Product'}
+                </h3>
+                <form onSubmit={handleSaveProduct}>
                   <div className="form-row">
-                    <div className="input-group"><label>Product Name</label>
-                      <input className="form-input" value={newProduct.name} onChange={(e) => setNewProduct({ ...newProduct, name: e.target.value })} required /></div>
-                    <div className="input-group"><label>Price (Rs.)</label>
-                      <input type="number" className="form-input" value={newProduct.price} onChange={(e) => setNewProduct({ ...newProduct, price: e.target.value })} required /></div>
+                    <div className="input-group"><label>Product Name *</label>
+                      <input className="form-input" value={productForm.name} onChange={(e) => setProductForm({ ...productForm, name: e.target.value })} required /></div>
+                    <div className="input-group"><label>Price (Rs.) *</label>
+                      <input type="number" className="form-input" value={productForm.price} onChange={(e) => setProductForm({ ...productForm, price: e.target.value })} required /></div>
                   </div>
-                  <div className="input-group"><label>Description</label>
-                    <textarea className="form-input" rows={3} value={newProduct.description} onChange={(e) => setNewProduct({ ...newProduct, description: e.target.value })} required /></div>
+                  <div className="form-row">
+                    <div className="input-group"><label>Original Price (Rs. optional)</label>
+                      <input type="number" className="form-input" value={productForm.originalPrice} onChange={(e) => setProductForm({ ...productForm, originalPrice: e.target.value })} /></div>
+                    <div className="input-group"><label>Stock Qty *</label>
+                      <input type="number" className="form-input" value={productForm.countInStock} onChange={(e) => setProductForm({ ...productForm, countInStock: e.target.value })} required /></div>
+                  </div>
+                  <div className="input-group"><label>Description *</label>
+                    <textarea className="form-input" rows={3} value={productForm.description} onChange={(e) => setProductForm({ ...productForm, description: e.target.value })} required /></div>
                   <div className="form-row">
                     <div className="input-group"><label>Category</label>
-                      <select className="form-input" value={newProduct.category} onChange={(e) => setNewProduct({ ...newProduct, category: e.target.value })}>
+                      <select className="form-input" value={productForm.category} onChange={(e) => setProductForm({ ...productForm, category: e.target.value })}>
                         <option>Men</option><option>Women</option><option>Accessories</option>
                       </select></div>
                     <div className="input-group"><label>Sub Category</label>
-                      <select className="form-input" value={newProduct.subCategory} onChange={(e) => setNewProduct({ ...newProduct, subCategory: e.target.value })}>
-                        {['Kurta', 'Shalwar Kameez', 'Waistcoat', 'Suit', 'Casual Wear', 'Lawn Suit', 'Chiffon', 'Formal', 'Stitched', 'Unstitched', 'Winter Collection', 'New Arrivals'].map((s) => <option key={s}>{s}</option>)}
+                      <select className="form-input" value={productForm.subCategory} onChange={(e) => setProductForm({ ...productForm, subCategory: e.target.value })}>
+                        {['Kurta', 'Shalwar Kameez', 'Waistcoat', 'Suit', 'Casual Wear', 'Lawn Suit', 'Chiffon', 'Formal', 'Stitched', 'Unstitched', 'Winter Collection', 'New Arrivals', 'Accessories', 'Sale'].map((s) => <option key={s}>{s}</option>)}
                       </select></div>
                   </div>
                   <div className="form-row">
                     <div className="input-group"><label>Fabric</label>
-                      <input className="form-input" value={newProduct.fabric} onChange={(e) => setNewProduct({ ...newProduct, fabric: e.target.value })} /></div>
-                    <div className="input-group"><label>Stock Qty</label>
-                      <input type="number" className="form-input" value={newProduct.countInStock} onChange={(e) => setNewProduct({ ...newProduct, countInStock: e.target.value })} /></div>
-                  </div>
-                  <div className="form-row">
+                      <input className="form-input" value={productForm.fabric} onChange={(e) => setProductForm({ ...productForm, fabric: e.target.value })} /></div>
                     <div className="input-group"><label>Sizes (comma separated)</label>
-                      <input className="form-input" value={newProduct.sizes} onChange={(e) => setNewProduct({ ...newProduct, sizes: e.target.value })} placeholder="S,M,L,XL" /></div>
-                    <div className="input-group"><label>Colors (comma separated)</label>
-                      <input className="form-input" value={newProduct.colors} onChange={(e) => setNewProduct({ ...newProduct, colors: e.target.value })} placeholder="Navy Blue,White" /></div>
+                      <input className="form-input" value={productForm.sizes} onChange={(e) => setProductForm({ ...productForm, sizes: e.target.value })} placeholder="S,M,L,XL" /></div>
+                  </div>
+                  <div className="input-group"><label>Colors (comma separated)</label>
+                    <input className="form-input" value={productForm.colors} onChange={(e) => setProductForm({ ...productForm, colors: e.target.value })} placeholder="Navy Blue,White" /></div>
+                  <div className="input-group">
+                    <label>Product Image URL(s) or Upload</label>
+                    <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+                      <input
+                        className="form-input"
+                        value={productForm.images}
+                        onChange={(e) => setProductForm({ ...productForm, images: e.target.value })}
+                        placeholder="https://... or /uploads/image.jpg (comma separated)"
+                      />
+                      <label className="btn btn-outline btn-sm" style={{ cursor: 'pointer', whiteSpace: 'nowrap' }}>
+                        <FiUpload size={14} /> {uploading ? 'Uploading...' : 'Upload'}
+                        <input type="file" accept="image/*" onChange={handleImageUpload} style={{ display: 'none' }} disabled={uploading} />
+                      </label>
+                    </div>
                   </div>
                   <div style={{ display: 'flex', gap: 20, marginBottom: 20 }}>
                     {['isFeatured', 'isNewArrival', 'isSale'].map((flag) => (
                       <label key={flag} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, cursor: 'pointer' }}>
-                        <input type="checkbox" checked={newProduct[flag]} onChange={(e) => setNewProduct({ ...newProduct, [flag]: e.target.checked })} />
+                        <input type="checkbox" checked={productForm[flag]} onChange={(e) => setProductForm({ ...productForm, [flag]: e.target.checked })} />
                         {flag === 'isFeatured' ? 'Featured' : flag === 'isNewArrival' ? 'New Arrival' : 'On Sale'}
                       </label>
                     ))}
                   </div>
                   <div style={{ display: 'flex', gap: 12 }}>
-                    <button type="submit" className="btn btn-primary">Add Product</button>
-                    <button type="button" className="btn btn-outline" onClick={() => setShowAddProduct(false)}>Cancel</button>
+                    <button type="submit" className="btn btn-primary">{editingId ? 'Save Changes' : 'Add Product'}</button>
+                    <button type="button" className="btn btn-outline" onClick={() => setShowProductForm(false)}>Cancel</button>
                   </div>
                 </form>
               </div>
@@ -260,7 +408,8 @@ const AdminPage = () => {
                       <td>{p.isFeatured ? '✅' : '—'}</td>
                       <td>
                         <div className="table-actions">
-                          <Link to={`/product/${p._id}`} className="table-action-btn btn-edit" title="View"><FiEdit size={14} /></Link>
+                          <Link to={`/product/${p._id}`} className="table-action-btn btn-edit" title="View"><FiEye size={14} /></Link>
+                          <button className="table-action-btn btn-edit" onClick={() => openEditForm(p)} title="Edit"><FiEdit size={14} /></button>
                           <button className="table-action-btn btn-delete" onClick={() => handleDeleteProduct(p._id)} title="Delete"><FiTrash2 size={14} /></button>
                         </div>
                       </td>
@@ -273,32 +422,49 @@ const AdminPage = () => {
         )}
 
         {/* Orders */}
-        {activeTab === 'orders' && (
+        {!loading && activeTab === 'orders' && (
           <>
             <div className="admin-header">
               <h1 className="admin-title">Orders ({orders.length})</h1>
             </div>
             <div className="data-table">
               <table>
-                <thead><tr><th>Order ID</th><th>Customer</th><th>Date</th><th>Amount</th><th>Payment</th><th>Status</th><th>Update</th></tr></thead>
+                <thead><tr><th>Order ID</th><th>Customer</th><th>Date</th><th>Amount</th><th>Payment</th><th>Status</th><th>Actions</th></tr></thead>
                 <tbody>
                   {orders.map((order) => (
                     <tr key={order._id}>
-                      <td>#{order._id.slice(-8).toUpperCase()}</td>
+                      <td><Link to={`/order/${order._id}`} style={{ color: 'var(--gold)' }}>#{order._id.slice(-8).toUpperCase()}</Link></td>
                       <td>{order.user?.name}</td>
                       <td>{new Date(order.createdAt).toLocaleDateString()}</td>
                       <td>Rs. {order.totalPrice?.toLocaleString()}</td>
-                      <td>{order.paymentMethod}</td>
+                      <td>
+                        <div>{order.paymentMethod} · {order.isPaid ? <span style={{ color: '#34d399' }}>Paid</span> : <span style={{ color: 'var(--gold)' }}>Unpaid</span>}</div>
+                        {order.paymentResult?.transactionId && (
+                          <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.6)' }}>TID: {order.paymentResult.transactionId}</div>
+                        )}
+                      </td>
                       <td><span className={`order-status-badge ${statusClass[order.status]}`}>{order.status}</span></td>
                       <td>
-                        <select
-                          className="sort-select"
-                          value={order.status}
-                          onChange={(e) => handleUpdateOrderStatus(order._id, e.target.value)}
-                          style={{ padding: '6px 10px', fontSize: 12 }}
-                        >
-                          {['Pending', 'Processing', 'Shipped', 'Delivered', 'Cancelled'].map((s) => <option key={s}>{s}</option>)}
-                        </select>
+                        <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                          <select
+                            className="sort-select"
+                            value={order.status}
+                            onChange={(e) => handleUpdateOrderStatus(order._id, e.target.value)}
+                            style={{ padding: '6px 10px', fontSize: 12 }}
+                          >
+                            {['Pending', 'Processing', 'Shipped', 'Delivered', 'Cancelled'].map((s) => <option key={s}>{s}</option>)}
+                          </select>
+                          {!order.isPaid && (
+                            <button
+                              className="btn btn-primary btn-sm"
+                              style={{ padding: '5px 8px', fontSize: 11 }}
+                              onClick={() => handleMarkOrderPaid(order._id)}
+                              title="Mark as Paid"
+                            >
+                              <FiCheck size={12} /> Paid
+                            </button>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   ))}
@@ -309,10 +475,10 @@ const AdminPage = () => {
         )}
 
         {/* Users */}
-        {activeTab === 'users' && (
+        {!loading && activeTab === 'users' && (
           <>
             <div className="admin-header">
-              <h1 className="admin-title">Users</h1>
+              <h1 className="admin-title">Users ({users.length})</h1>
             </div>
             <div className="data-table">
               <table>
@@ -325,6 +491,115 @@ const AdminPage = () => {
                       <td>{u.phone || '—'}</td>
                       <td>{u.isAdmin ? <span className="badge badge-featured">Admin</span> : 'Customer'}</td>
                       <td>{new Date(u.createdAt).toLocaleDateString()}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
+
+        {/* Visitors */}
+        {!loading && activeTab === 'visitors' && (
+          <>
+            <div className="admin-header">
+              <h1 className="admin-title">Website Visitors ({visitorStats.totalVisitors})</h1>
+              <span style={{ fontSize: 13, color: 'rgba(255,255,255,0.65)' }}>
+                Includes both guest visitors and logged-in customers
+              </span>
+            </div>
+            <div className="stats-cards" style={{ marginBottom: 24 }}>
+              {[
+                { icon: '👀', label: 'Unique Visitors', value: visitorStats.totalVisitors, color: '#fde68a' },
+                { icon: '📅', label: "Today's Visitors", value: visitorStats.todayVisitors, color: '#dbeafe' },
+                { icon: '🕵️', label: 'Guest Visitors', value: visitorStats.guestVisitors, color: '#f3e8ff' },
+                { icon: '🔄', label: 'Total Visits', value: visitorStats.totalVisits, color: '#d1fae5' },
+              ].map((stat) => (
+                <div key={stat.label} className="stat-card" style={{ borderLeft: `4px solid ${stat.color.replace('ff', 'aa')}` }}>
+                  <div className="stat-card-icon">{stat.icon}</div>
+                  <div className="stat-card-value">{stat.value}</div>
+                  <div className="stat-card-label">{stat.label}</div>
+                </div>
+              ))}
+            </div>
+            <div className="data-table">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Visitor</th>
+                    <th>Type</th>
+                    <th>Device / Browser</th>
+                    <th>Last Page</th>
+                    <th>Pages Viewed</th>
+                    <th>Visits</th>
+                    <th>Last Seen</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {visitors.length === 0 ? (
+                    <tr><td colSpan={7} style={{ textAlign: 'center', padding: 32, color: 'rgba(255,255,255,0.6)' }}>No visitors recorded yet.</td></tr>
+                  ) : visitors.map((v) => (
+                    <tr key={v._id}>
+                      <td>
+                        {v.user ? (
+                          <div>
+                            <div style={{ fontWeight: 600, color: '#ffffff' }}>{v.user.name}</div>
+                            <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.6)' }}>{v.user.email}</div>
+                          </div>
+                        ) : (
+                          <div>
+                            <div style={{ fontWeight: 500, color: 'rgba(255,255,255,0.85)' }}>Guest Visitor</div>
+                            <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.5)' }}>ID: {v.visitorId.slice(0, 10)}...</div>
+                          </div>
+                        )}
+                      </td>
+                      <td>
+                        {v.user
+                          ? <span className="badge badge-featured">Registered</span>
+                          : <span style={{ fontSize: 12, color: 'rgba(255,255,255,0.65)' }}>Guest</span>}
+                      </td>
+                      <td>{v.device} · {v.browser}</td>
+                      <td><code style={{ color: 'var(--gold)', fontSize: 12 }}>{v.lastPage}</code></td>
+                      <td>{v.pagesVisited?.length || 1}</td>
+                      <td>{v.visitCount}</td>
+                      <td>{new Date(v.lastVisitAt).toLocaleString('en-PK', { dateStyle: 'short', timeStyle: 'short' })}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
+
+        {/* Inquiries */}
+        {!loading && activeTab === 'inquiries' && (
+          <>
+            <div className="admin-header">
+              <h1 className="admin-title">Customer Inquiries ({inquiries.length})</h1>
+            </div>
+            <div className="data-table">
+              <table>
+                <thead><tr><th>Name</th><th>Contact</th><th>Subject</th><th>Message</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody>
+                  {inquiries.length === 0 ? (
+                    <tr><td colSpan={6} style={{ textAlign: 'center', padding: 32, color: 'rgba(255,255,255,0.6)' }}>No customer inquiries yet.</td></tr>
+                  ) : inquiries.map((m) => (
+                    <tr key={m._id}>
+                      <td>{m.name}</td>
+                      <td><div>{m.email}</div><div style={{ fontSize: 12, color: 'rgba(255,255,255,0.6)' }}>{m.phone}</div></td>
+                      <td>{m.subject}</td>
+                      <td style={{ maxWidth: 280 }}>{m.message}</td>
+                      <td><span className="badge badge-featured">{m.status}</span></td>
+                      <td>
+                        <select
+                          className="sort-select"
+                          value={m.status}
+                          onChange={(e) => handleUpdateInquiry(m._id, e.target.value)}
+                          style={{ padding: '6px 10px', fontSize: 12 }}
+                        >
+                          {['New', 'Read', 'Resolved'].map((s) => <option key={s}>{s}</option>)}
+                        </select>
+                      </td>
                     </tr>
                   ))}
                 </tbody>

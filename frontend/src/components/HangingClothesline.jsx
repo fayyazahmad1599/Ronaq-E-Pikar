@@ -124,6 +124,8 @@ const HangingClothesline = ({ products = [] }) => {
       size: selectedSize,
       color: selectedProduct.colors?.[0] || '',
     }));
+    setSelectedProduct(null);
+    window.dispatchEvent(new Event('open-cart'));
     toast.success(`${selectedProduct.name} added to cart!`, {
       style: { background: '#101929', color: '#ffffff', border: '1px solid #c9a84c' },
       iconTheme: { primary: '#c9a84c', secondary: '#101929' },

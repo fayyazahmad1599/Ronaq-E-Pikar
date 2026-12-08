@@ -4,6 +4,7 @@ import { Provider } from 'react-redux';
 import { Toaster } from 'react-hot-toast';
 import store from './store/store';
 import ScrollToTop from './components/ScrollToTop';
+import VisitorTracker from './components/VisitorTracker';
 
 // Layout
 import Navbar from './components/Navbar';
@@ -19,6 +20,8 @@ import CheckoutPage from './pages/CheckoutPage';
 import ProfilePage from './pages/ProfilePage';
 import AdminPage from './pages/AdminPage';
 import AboutPage, { ContactPage } from './pages/AboutPage';
+import OrderDetailPage from './pages/OrderDetailPage';
+import PolicyPage from './pages/PolicyPage';
 
 // Layout wrapper
 const MainLayout = ({ children }) => (
@@ -41,6 +44,7 @@ const App = () => {
     <Provider store={store}>
       <Router>
         <ScrollToTop />
+        <VisitorTracker />
         <Toaster
           position="top-right"
           toastOptions={{
@@ -63,10 +67,17 @@ const App = () => {
           <Route path="/products" element={<MainLayout><AllProductsPage /></MainLayout>} />
           <Route path="/product/:id" element={<MainLayout><ProductDetailPage /></MainLayout>} />
           <Route path="/checkout" element={<MainLayout><CheckoutPage /></MainLayout>} />
+          <Route path="/order/:id" element={<MainLayout><OrderDetailPage /></MainLayout>} />
           <Route path="/profile" element={<MainLayout><ProfilePage /></MainLayout>} />
-          <Route path="/orders" element={<MainLayout><ProfilePage /></MainLayout>} />
+          <Route path="/orders" element={<MainLayout><ProfilePage initialTab="orders" /></MainLayout>} />
+          <Route path="/wishlist" element={<MainLayout><ProfilePage initialTab="wishlist" /></MainLayout>} />
           <Route path="/about" element={<MainLayout><AboutPage /></MainLayout>} />
           <Route path="/contact" element={<MainLayout><ContactPage /></MainLayout>} />
+          <Route path="/size-guide" element={<MainLayout><PolicyPage type="size-guide" /></MainLayout>} />
+          <Route path="/fabric-guide" element={<MainLayout><PolicyPage type="fabric-guide" /></MainLayout>} />
+          <Route path="/shipping-policy" element={<MainLayout><PolicyPage type="shipping-policy" /></MainLayout>} />
+          <Route path="/return-policy" element={<MainLayout><PolicyPage type="return-policy" /></MainLayout>} />
+          <Route path="/privacy-policy" element={<MainLayout><PolicyPage type="privacy-policy" /></MainLayout>} />
           {/* 404 */}
           <Route path="*" element={
             <MainLayout>

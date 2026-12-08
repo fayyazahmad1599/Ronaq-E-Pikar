@@ -21,6 +21,7 @@ const Navbar = () => {
   const { userInfo } = useSelector((state) => state.auth);
   const cartItems = useSelector((state) => state.cart.cartItems);
   const cartCount = cartItems.reduce((acc, item) => acc + item.qty, 0);
+  const wishlistCount = userInfo?.wishlist?.length || 0;
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -92,8 +93,9 @@ const Navbar = () => {
 
             {/* Wishlist */}
             {userInfo && (
-              <Link to="/wishlist" className="nav-action-btn" title="Wishlist">
+              <Link to="/wishlist" className="nav-action-btn" title="My Wishlist">
                 <FiHeart />
+                {wishlistCount > 0 && <span className="cart-badge">{wishlistCount}</span>}
               </Link>
             )}
 

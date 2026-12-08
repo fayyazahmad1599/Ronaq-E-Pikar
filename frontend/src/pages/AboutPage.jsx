@@ -1,6 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { FiPhone, FiMail, FiMapPin, FiInstagram, FiFacebook } from 'react-icons/fi';
+import API from '../api/axios';
+import toast from 'react-hot-toast';
 
 const ABOUT_1 = 'https://images.unsplash.com/photo-1441984904996-e0b6ba687e04?w=800&q=80';
 const ABOUT_2 = 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600&q=80';
@@ -87,8 +89,32 @@ const AboutPage = () => (
 );
 
 // ===== CONTACT PAGE =====
-export const ContactPage = () => (
-  <div>
+export const ContactPage = () => {
+  const [form, setForm] = useState({
+    name: '',
+    phone: '',
+    email: '',
+    subject: 'Order Inquiry',
+    message: '',
+  });
+  const [sending, setSending] = useState(false);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setSending(true);
+    try {
+      const { data } = await API.post('/contact', form);
+      toast.success(data.message || 'Message sent!');
+      setForm({ name: '', phone: '', email: '', subject: 'Order Inquiry', message: '' });
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to send message');
+    } finally {
+      setSending(false);
+    }
+  };
+
+  return (
+    <div>
     <div style={{ background: 'linear-gradient(135deg, var(--navy-dark), var(--navy))', padding: '100px 0 60px', textAlign: 'center', color: 'white' }}>
       <div className="container">
         <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: 4, color: 'var(--gold)', marginBottom: 12, textTransform: 'uppercase' }}>Get in Touch</div>
@@ -137,30 +163,33 @@ export const ContactPage = () => (
           {/* Contact Form */}
           <div style={{ background: 'rgba(15, 26, 46, 0.85)', padding: 40, borderRadius: 20, border: '1px solid rgba(201, 168, 76, 0.25)', boxShadow: '0 8px 32px rgba(0,0,0,0.4)' }}>
             <h2 style={{ fontFamily: 'Playfair Display', color: '#ffffff', marginBottom: 24 }}>Send a Message</h2>
-            <form>
+            <form onSubmit={handleSubmit}>
               <div className="form-row">
-                <div className="input-group"><label>Your Name</label><input className="form-input" placeholder="Full Name" /></div>
-                <div className="input-group"><label>Phone</label><input className="form-input" placeholder="03XX-XXXXXXX" /></div>
+                <div className="input-group"><label>Your Name *</label><input className="form-input" placeholder="Full Name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required /></div>
+                <div className="input-group"><label>Phone</label><input className="form-input" placeholder="03XX-XXXXXXX" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} /></div>
               </div>
-              <div className="input-group"><label>Email Address</label><input type="email" className="form-input" placeholder="your@email.com" /></div>
+              <div className="input-group"><label>Email Address *</label><input type="email" className="form-input" placeholder="your@email.com" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} required /></div>
               <div className="input-group"><label>Subject</label>
-                <select className="form-input">
+                <select className="form-input" value={form.subject} onChange={(e) => setForm({ ...form, subject: e.target.value })}>
                   <option>Order Inquiry</option>
                   <option>Return/Exchange</option>
                   <option>Product Question</option>
                   <option>General Inquiry</option>
                 </select>
               </div>
-              <div className="input-group"><label>Message</label>
-                <textarea className="form-input" rows={5} placeholder="How can we help you?" />
+              <div className="input-group"><label>Message *</label>
+                <textarea className="form-input" rows={5} placeholder="How can we help you?" value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} required />
               </div>
-              <button type="submit" className="btn btn-primary btn-full btn-lg">Send Message →</button>
+              <button type="submit" className="btn btn-primary btn-full btn-lg" disabled={sending}>
+                {sending ? 'Sending...' : 'Send Message →'}
+              </button>
             </form>
           </div>
         </div>
       </div>
     </section>
   </div>
-);
+  );
+};
 
 export default AboutPage;

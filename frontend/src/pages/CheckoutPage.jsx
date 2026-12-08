@@ -1,11 +1,22 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import API from '../api/axios';
 import { clearCart, saveShippingAddress, savePaymentMethod } from '../store/cartSlice';
 import toast from 'react-hot-toast';
-import { FiMapPin, FiCreditCard, FiPackage } from 'react-icons/fi';
+import { FiMapPin, FiCreditCard, FiPackage, FiShoppingBag } from 'react-icons/fi';
 import { getProductImage } from '../utils/imageHelper';
+
+const STORE_WALLETS = {
+  EasyPaisa: {
+    number: import.meta.env.VITE_EASYPAISA_NUMBER || '0300-1234567',
+    title: import.meta.env.VITE_ACCOUNT_TITLE || 'Ronaq-e-Pikar Clothing',
+  },
+  JazzCash: {
+    number: import.meta.env.VITE_JAZZCASH_NUMBER || '0300-1234567',
+    title: import.meta.env.VITE_ACCOUNT_TITLE || 'Ronaq-e-Pikar Clothing',
+  },
+};
 
 const CheckoutPage = () => {
   const dispatch = useDispatch();
@@ -25,6 +36,17 @@ const CheckoutPage = () => {
     country: 'Pakistan',
   });
   const [payment, setPayment] = useState(savedPM || 'COD');
+  const [walletDetails, setWalletDetails] = useState({
+    walletNumber: userInfo?.phone || '',
+    transactionId: '',
+  });
+
+  useEffect(() => {
+    if (!userInfo) {
+      toast.error('Please sign in to proceed to checkout');
+      navigate('/login?redirect=/checkout');
+    }
+  }, [userInfo, navigate]);
 
   const itemsPrice = cartItems.reduce((sum, item) => sum + item.price * item.qty, 0);
   const shippingPrice = itemsPrice >= 5000 ? 0 : 250;
@@ -39,6 +61,12 @@ const CheckoutPage = () => {
 
   const handlePaymentSubmit = (e) => {
     e.preventDefault();
+    if (payment === 'EasyPaisa' || payment === 'JazzCash') {
+      if (!walletDetails.walletNumber.trim() || !walletDetails.transactionId.trim()) {
+        toast.error(`Please enter your ${payment} mobile number and Transaction ID (TID)`);
+        return;
+      }
+    }
     dispatch(savePaymentMethod(payment));
     setStep(3);
     window.scrollTo(0, 0);
@@ -59,12 +87,33 @@ const CheckoutPage = () => {
         })),
         shippingAddress: shipping,
         paymentMethod: payment,
+        paymentResult:
+          payment === 'EasyPaisa' || payment === 'JazzCash'
+            ? walletDetails
+            : undefined,
         itemsPrice,
         shippingPrice,
         totalPrice,
       });
+
       dispatch(clearCart());
-      toast.success('Order placed successfully! 🎉');
+
+      if (payment === 'Card') {
+        try {
+          const stripeRes = await API.post(`/orders/${data._id}/stripe-session`);
+          if (stripeRes.data?.mode === 'stripe' && stripeRes.data?.url) {
+            window.location.href = stripeRes.data.url;
+            return;
+          }
+        } catch {
+          // Fall through to order page where Card payment can be completed
+        }
+        toast.success('Order created! Complete your card payment below.');
+        navigate(`/order/${data._id}`);
+        return;
+      }
+
+      toast.success('Order placed successfully!');
       navigate(`/order/${data._id}`);
     } catch (err) {
       toast.error(err.response?.data?.message || 'Failed to place order');
@@ -73,14 +122,29 @@ const CheckoutPage = () => {
     }
   };
 
-  const PLACEHOLDER = 'https://placehold.co/56x70/1a2744/c9a84c?text=R';
+  if (!userInfo) return null;
+
+  if (cartItems.length === 0) {
+    return (
+      <div className="section">
+        <div className="container" style={{ textAlign: 'center', padding: '80px 24px' }}>
+          <FiShoppingBag size={56} color="var(--gold)" style={{ marginBottom: 16 }} />
+          <h2 style={{ fontFamily: 'Playfair Display', color: '#ffffff', marginBottom: 12 }}>Your Shopping Bag is Empty</h2>
+          <p style={{ color: 'rgba(255,255,255,0.65)', marginBottom: 28 }}>Add items to your bag before checking out.</p>
+          <Link to="/products" className="btn btn-primary btn-lg">Browse Collection</Link>
+        </div>
+      </div>
+    );
+  }
 
   const paymentOptions = [
-    { value: 'COD', icon: '💵', label: 'Cash on Delivery', desc: 'Pay when you receive your order' },
+    { value: 'COD', icon: '💵', label: 'Cash on Delivery', desc: 'Pay in cash when you receive your order' },
     { value: 'EasyPaisa', icon: '📱', label: 'EasyPaisa', desc: 'Pay via EasyPaisa mobile wallet' },
     { value: 'JazzCash', icon: '📲', label: 'JazzCash', desc: 'Pay via JazzCash mobile wallet' },
-    { value: 'Card', icon: '💳', label: 'Debit/Credit Card', desc: 'Visa, MasterCard, etc.' },
+    { value: 'Card', icon: '💳', label: 'Debit/Credit Card', desc: 'Visa, MasterCard secure card payment' },
   ];
+
+  const activeWallet = STORE_WALLETS[payment];
 
   return (
     <div className="section">
@@ -182,6 +246,54 @@ const CheckoutPage = () => {
                       </div>
                     </label>
                   ))}
+
+                  {/* EasyPaisa / JazzCash Transfer Instructions & TID */}
+                  {activeWallet && (
+                    <div style={{
+                      marginTop: 16, marginBottom: 16, padding: 18, borderRadius: 12,
+                      background: 'rgba(201, 168, 76, 0.08)', border: '1px solid rgba(201, 168, 76, 0.35)',
+                    }}>
+                      <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--gold)', marginBottom: 6 }}>
+                        {payment} Transfer Details
+                      </div>
+                      <p style={{ fontSize: 13, color: 'rgba(255,255,255,0.8)', marginBottom: 14, lineHeight: 1.6 }}>
+                        Send <strong>Rs. {totalPrice.toLocaleString()}</strong> to <strong>{activeWallet.number}</strong> ({activeWallet.title}) and enter your transaction details below:
+                      </p>
+                      <div className="form-row">
+                        <div className="input-group" style={{ marginBottom: 0 }}>
+                          <label>Sender {payment} Number *</label>
+                          <input
+                            className="form-input"
+                            value={walletDetails.walletNumber}
+                            onChange={(e) => setWalletDetails({ ...walletDetails, walletNumber: e.target.value })}
+                            placeholder="03XX-XXXXXXX"
+                            required
+                          />
+                        </div>
+                        <div className="input-group" style={{ marginBottom: 0 }}>
+                          <label>Transaction ID (TID) *</label>
+                          <input
+                            className="form-input"
+                            value={walletDetails.transactionId}
+                            onChange={(e) => setWalletDetails({ ...walletDetails, transactionId: e.target.value })}
+                            placeholder="e.g. TID12345678"
+                            required
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {payment === 'Card' && (
+                    <div style={{
+                      marginTop: 16, marginBottom: 16, padding: 14, borderRadius: 10,
+                      background: 'rgba(255, 255, 255, 0.04)', border: '1px solid rgba(201, 168, 76, 0.25)',
+                      fontSize: 13, color: 'rgba(255,255,255,0.8)',
+                    }}>
+                      💳 After reviewing your order, you will be directed to secure Visa / MasterCard payment checkout.
+                    </div>
+                  )}
+
                   <div style={{ display: 'flex', gap: 12, marginTop: 8 }}>
                     <button type="button" className="btn btn-outline" onClick={() => setStep(1)}>← Back</button>
                     <button type="submit" className="btn btn-primary btn-lg">Review Order →</button>
@@ -205,7 +317,14 @@ const CheckoutPage = () => {
                 </div>
                 <div style={{ marginBottom: 24, background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(201,168,76,0.2)', borderRadius: 8, padding: 16 }}>
                   <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--gold)', marginBottom: 4 }}>💳 Payment Method:</div>
-                  <div style={{ fontSize: 14, color: '#ffffff' }}>{payment}</div>
+                  <div style={{ fontSize: 14, color: '#ffffff' }}>
+                    {payment}
+                    {(payment === 'EasyPaisa' || payment === 'JazzCash') && (
+                      <span style={{ color: 'rgba(255,255,255,0.7)', marginLeft: 8 }}>
+                        (Sender: {walletDetails.walletNumber} · TID: {walletDetails.transactionId})
+                      </span>
+                    )}
+                  </div>
                 </div>
                 <div style={{ marginBottom: 24 }}>
                   {cartItems.map((item, i) => (
@@ -224,7 +343,7 @@ const CheckoutPage = () => {
                 <div style={{ display: 'flex', gap: 12 }}>
                   <button className="btn btn-outline" onClick={() => setStep(2)}>← Back</button>
                   <button className="btn btn-gold btn-lg" onClick={handlePlaceOrder} disabled={loading}>
-                    {loading ? 'Placing Order...' : '✓ Place Order'}
+                    {loading ? 'Placing Order...' : payment === 'Card' ? '✓ Place Order & Pay with Card' : '✓ Place Order'}
                   </button>
                 </div>
               </div>
@@ -251,20 +370,14 @@ const CheckoutPage = () => {
                 {shippingPrice === 0 ? 'FREE' : `Rs. ${shippingPrice}`}
               </span>
             </div>
-            <div className="order-summary-total">
+            <div style={{ height: 1, background: 'rgba(201, 168, 76, 0.2)', margin: '12px 0' }} />
+            <div className="order-summary-item" style={{ fontSize: 18, fontWeight: 700, color: 'var(--gold)' }}>
               <span>Total</span>
               <span>Rs. {totalPrice.toLocaleString()}</span>
             </div>
-            {itemsPrice < 5000 && (
-              <p style={{ fontSize: 12, color: 'rgba(255,255,255,0.65)', textAlign: 'center', marginTop: 12 }}>
-                Add Rs. {(5000 - itemsPrice).toLocaleString()} more for FREE shipping!
-              </p>
-            )}
-            {itemsPrice >= 5000 && (
-              <p style={{ fontSize: 12, color: '#34d399', textAlign: 'center', marginTop: 12, background: 'rgba(16, 185, 129, 0.15)', border: '1px solid rgba(52, 211, 153, 0.3)', padding: '6px 12px', borderRadius: 6 }}>
-                🎉 You qualify for FREE shipping!
-              </p>
-            )}
+            <p style={{ fontSize: 12, color: 'rgba(255, 255, 255, 0.55)', marginTop: 12, textAlign: 'center' }}>
+              🔒 100% Secure Checkout · Free Shipping above Rs. 5,000
+            </p>
           </div>
         </div>
       </div>

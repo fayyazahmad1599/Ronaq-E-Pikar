@@ -23,6 +23,7 @@
     "mongoose": "^9.11.2",
     "multer": "^2.4.0",
     "ronaq-e-pikar": "file:..",
-    "stripe": "^23.0.0"
+    "stripe": "^23.0.0",
+    "twilio": "^6.4.0"
   }
 }

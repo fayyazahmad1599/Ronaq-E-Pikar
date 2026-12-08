@@ -108,6 +108,21 @@ router.put(
   })
 );
 
+// @desc    Get user wishlist products
+// @route   GET /api/users/wishlist
+router.get(
+  '/wishlist',
+  protect,
+  asyncHandler(async (req, res) => {
+    const user = await User.findById(req.user._id).populate('wishlist');
+    if (!user) {
+      res.status(404).json({ message: 'User not found' });
+      return;
+    }
+    res.json(user.wishlist || []);
+  })
+);
+
 // @desc    Add/Remove from wishlist
 // @route   PUT /api/users/wishlist/:id
 router.put(
@@ -116,7 +131,7 @@ router.put(
   asyncHandler(async (req, res) => {
     const user = await User.findById(req.user._id);
     const productId = req.params.id;
-    const index = user.wishlist.indexOf(productId);
+    const index = user.wishlist.findIndex((id) => id.toString() === productId);
     if (index === -1) {
       user.wishlist.push(productId);
     } else {
