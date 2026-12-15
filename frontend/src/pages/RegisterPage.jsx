@@ -50,16 +50,16 @@ const RegisterPage = () => {
       <div className="auth-visual" style={{ background: 'linear-gradient(135deg, var(--navy-dark), var(--navy))' }}>
         <div style={{
           position: 'absolute', inset: 0,
-          background: 'radial-gradient(circle at 30% 50%, rgba(201,168,76,0.15) 0%, transparent 60%)',
+          background: 'radial-gradient(circle at 30% 50%, rgba(255,255,255,0.12) 0%, transparent 60%)',
         }} />
         <div className="auth-visual-content">
-          <div style={{ fontFamily: 'Playfair Display', fontSize: 72, color: 'var(--gold)', opacity: 0.8, marginBottom: 32 }}>R</div>
+          <div style={{ fontFamily: 'Playfair Display', fontSize: 72, color: '#ffffff', opacity: 0.9, marginBottom: 32 }}>R</div>
           <h2>Join Ronaq-e-Pikar</h2>
           <p>Create your account and enjoy exclusive member benefits, early access to new arrivals, and personalized recommendations.</p>
-          <div style={{ marginTop: 40, background: 'rgba(201,168,76,0.1)', borderRadius: 12, padding: '20px 24px', border: '1px solid rgba(201,168,76,0.2)' }}>
-            <div style={{ fontSize: 13, color: 'var(--gold)', fontWeight: 600, marginBottom: 8 }}>Member Benefits:</div>
+          <div style={{ marginTop: 40, background: 'rgba(255,255,255,0.1)', borderRadius: 12, padding: '20px 24px', border: '1px solid rgba(255,255,255,0.2)' }}>
+            <div style={{ fontSize: 13, color: '#ffffff', fontWeight: 600, marginBottom: 8 }}>Member Benefits:</div>
             {['🚚 Free shipping on first order', '❤️ Save items to wishlist', '📋 Track your orders', '🎁 Exclusive member offers'].map((b) => (
-              <div key={b} style={{ fontSize: 13, color: 'rgba(255,255,255,0.75)', padding: '4px 0' }}>{b}</div>
+              <div key={b} style={{ fontSize: 13, color: 'rgba(255,255,255,0.82)', padding: '4px 0' }}>{b}</div>
             ))}
           </div>
         </div>

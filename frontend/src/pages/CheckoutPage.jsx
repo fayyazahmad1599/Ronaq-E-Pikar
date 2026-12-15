@@ -128,9 +128,9 @@ const CheckoutPage = () => {
     return (
       <div className="section">
         <div className="container" style={{ textAlign: 'center', padding: '80px 24px' }}>
-          <FiShoppingBag size={56} color="var(--gold)" style={{ marginBottom: 16 }} />
-          <h2 style={{ fontFamily: 'Playfair Display', color: '#ffffff', marginBottom: 12 }}>Your Shopping Bag is Empty</h2>
-          <p style={{ color: 'rgba(255,255,255,0.65)', marginBottom: 28 }}>Add items to your bag before checking out.</p>
+          <FiShoppingBag size={56} color="var(--navy)" style={{ marginBottom: 16 }} />
+          <h2 style={{ fontFamily: 'Playfair Display', color: 'var(--navy)', marginBottom: 12 }}>Your Shopping Bag is Empty</h2>
+          <p style={{ color: 'var(--text-muted)', marginBottom: 28 }}>Add items to your bag before checking out.</p>
           <Link to="/products" className="btn btn-primary btn-lg">Browse Collection</Link>
         </div>
       </div>
@@ -149,7 +149,7 @@ const CheckoutPage = () => {
   return (
     <div className="section">
       <div className="container">
-        <h1 style={{ fontFamily: 'Playfair Display', color: '#ffffff', marginBottom: 32 }}>Checkout</h1>
+        <h1 style={{ fontFamily: 'Playfair Display', color: 'var(--navy)', marginBottom: 32 }}>Checkout</h1>
 
         {/* Steps */}
         <div style={{ display: 'flex', gap: 0, marginBottom: 40 }}>
@@ -162,20 +162,20 @@ const CheckoutPage = () => {
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <div style={{
                   width: 36, height: 36, borderRadius: '50%',
-                  background: step >= s.num ? 'linear-gradient(135deg, #c9a84c 0%, #aa8323 100%)' : 'rgba(255,255,255,0.1)',
-                  color: step >= s.num ? '#080f1a' : 'rgba(255,255,255,0.5)',
+                  background: step >= s.num ? 'var(--navy)' : '#e2e8f0',
+                  color: step >= s.num ? '#ffffff' : '#64748b',
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
                   fontSize: 16, fontWeight: 700, transition: 'all 0.3s',
-                  boxShadow: step >= s.num ? '0 2px 8px rgba(201,168,76,0.4)' : 'none',
+                  boxShadow: step >= s.num ? '0 4px 12px rgba(15,35,66,0.22)' : 'none',
                 }}>
                   {step > s.num ? '✓' : s.num}
                 </div>
-                <span style={{ fontSize: 14, fontWeight: step === s.num ? 700 : 400, color: step === s.num ? 'var(--gold)' : 'rgba(255,255,255,0.5)' }}>
+                <span style={{ fontSize: 14, fontWeight: step === s.num ? 700 : 500, color: step === s.num ? 'var(--navy)' : 'var(--text-muted)' }}>
                   {s.label}
                 </span>
               </div>
               {i < arr.length - 1 && (
-                <div style={{ flex: 1, height: 2, background: step > s.num ? 'var(--gold)' : 'rgba(255,255,255,0.15)', margin: '18px 16px', transition: 'all 0.3s' }} />
+                <div style={{ flex: 1, height: 2, background: step > s.num ? 'var(--navy)' : '#e2e8f0', margin: '18px 16px', transition: 'all 0.3s' }} />
               )}
             </React.Fragment>
           ))}
@@ -251,12 +251,12 @@ const CheckoutPage = () => {
                   {activeWallet && (
                     <div style={{
                       marginTop: 16, marginBottom: 16, padding: 18, borderRadius: 12,
-                      background: 'rgba(201, 168, 76, 0.08)', border: '1px solid rgba(201, 168, 76, 0.35)',
+                      background: '#f8fafc', border: '1px solid #cbd5e1',
                     }}>
-                      <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--gold)', marginBottom: 6 }}>
+                      <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--navy)', marginBottom: 6 }}>
                         {payment} Transfer Details
                       </div>
-                      <p style={{ fontSize: 13, color: 'rgba(255,255,255,0.8)', marginBottom: 14, lineHeight: 1.6 }}>
+                      <p style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 14, lineHeight: 1.6 }}>
                         Send <strong>Rs. {totalPrice.toLocaleString()}</strong> to <strong>{activeWallet.number}</strong> ({activeWallet.title}) and enter your transaction details below:
                       </p>
                       <div className="form-row">
@@ -287,8 +287,8 @@ const CheckoutPage = () => {
                   {payment === 'Card' && (
                     <div style={{
                       marginTop: 16, marginBottom: 16, padding: 14, borderRadius: 10,
-                      background: 'rgba(255, 255, 255, 0.04)', border: '1px solid rgba(201, 168, 76, 0.25)',
-                      fontSize: 13, color: 'rgba(255,255,255,0.8)',
+                      background: '#f8fafc', border: '1px solid #e2e8f0',
+                      fontSize: 13, color: 'var(--text-muted)',
                     }}>
                       💳 After reviewing your order, you will be directed to secure Visa / MasterCard payment checkout.
                     </div>
@@ -308,19 +308,19 @@ const CheckoutPage = () => {
                 <div className="checkout-section-title">
                   <span className="step-num">3</span> Review Your Order
                 </div>
-                <div style={{ marginBottom: 24, background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(201,168,76,0.2)', borderRadius: 8, padding: 16 }}>
-                  <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--gold)', marginBottom: 8 }}>📍 Shipping To:</div>
-                  <div style={{ fontSize: 14, color: '#ffffff' }}>
+                <div style={{ marginBottom: 24, background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 8, padding: 16 }}>
+                  <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--navy)', marginBottom: 8 }}>📍 Shipping To:</div>
+                  <div style={{ fontSize: 14, color: 'var(--text-dark)' }}>
                     {shipping.fullName} · {shipping.phone}<br />
                     {shipping.address}, {shipping.city}, {shipping.postalCode}, {shipping.country}
                   </div>
                 </div>
-                <div style={{ marginBottom: 24, background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(201,168,76,0.2)', borderRadius: 8, padding: 16 }}>
-                  <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--gold)', marginBottom: 4 }}>💳 Payment Method:</div>
-                  <div style={{ fontSize: 14, color: '#ffffff' }}>
+                <div style={{ marginBottom: 24, background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 8, padding: 16 }}>
+                  <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--navy)', marginBottom: 4 }}>💳 Payment Method:</div>
+                  <div style={{ fontSize: 14, color: 'var(--text-dark)' }}>
                     {payment}
                     {(payment === 'EasyPaisa' || payment === 'JazzCash') && (
-                      <span style={{ color: 'rgba(255,255,255,0.7)', marginLeft: 8 }}>
+                      <span style={{ color: 'var(--text-muted)', marginLeft: 8 }}>
                         (Sender: {walletDetails.walletNumber} · TID: {walletDetails.transactionId})
                       </span>
                     )}
@@ -333,9 +333,9 @@ const CheckoutPage = () => {
                         <img src={getProductImage(item)} alt={item.name} onError={(e) => { e.target.src = getProductImage(item, 1); }} />
                       </div>
                       <div style={{ flex: 1 }}>
-                        <div style={{ fontSize: 14, fontWeight: 500, color: '#ffffff' }}>{item.name}</div>
-                        <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.6)' }}>Size: {item.size} · Color: {item.color} · Qty: {item.qty}</div>
-                        <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--gold)' }}>Rs. {(item.price * item.qty).toLocaleString()}</div>
+                        <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--navy)' }}>{item.name}</div>
+                        <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>Size: {item.size} · Color: {item.color} · Qty: {item.qty}</div>
+                        <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--navy)' }}>Rs. {(item.price * item.qty).toLocaleString()}</div>
                       </div>
                     </div>
                   ))}
@@ -359,23 +359,23 @@ const CheckoutPage = () => {
                 <span>Rs. {(item.price * item.qty).toLocaleString()}</span>
               </div>
             ))}
-            <div style={{ height: 1, background: 'rgba(201, 168, 76, 0.2)', margin: '12px 0' }} />
+            <div style={{ height: 1, background: '#e2e8f0', margin: '12px 0' }} />
             <div className="order-summary-item">
               <span>Subtotal</span>
               <span>Rs. {itemsPrice.toLocaleString()}</span>
             </div>
             <div className="order-summary-item">
               <span>Shipping</span>
-              <span style={{ color: shippingPrice === 0 ? '#34d399' : 'inherit' }}>
+              <span style={{ color: shippingPrice === 0 ? '#047857' : 'inherit' }}>
                 {shippingPrice === 0 ? 'FREE' : `Rs. ${shippingPrice}`}
               </span>
             </div>
-            <div style={{ height: 1, background: 'rgba(201, 168, 76, 0.2)', margin: '12px 0' }} />
-            <div className="order-summary-item" style={{ fontSize: 18, fontWeight: 700, color: 'var(--gold)' }}>
+            <div style={{ height: 1, background: '#e2e8f0', margin: '12px 0' }} />
+            <div className="order-summary-item" style={{ fontSize: 18, fontWeight: 700, color: 'var(--navy)' }}>
               <span>Total</span>
               <span>Rs. {totalPrice.toLocaleString()}</span>
             </div>
-            <p style={{ fontSize: 12, color: 'rgba(255, 255, 255, 0.55)', marginTop: 12, textAlign: 'center' }}>
+            <p style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 12, textAlign: 'center' }}>
               🔒 100% Secure Checkout · Free Shipping above Rs. 5,000
             </p>
           </div>

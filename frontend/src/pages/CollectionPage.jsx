@@ -101,7 +101,7 @@ const CollectionPage = ({ category }) => {
         <div style={{
           position: 'absolute', right: 60, bottom: 40, textAlign: 'right',
           fontFamily: 'Cormorant Garamond, serif', fontStyle: 'italic',
-          fontSize: 'clamp(1.5rem, 3vw, 2.5rem)', color: 'rgba(201,168,76,0.6)',
+          fontSize: 'clamp(1.5rem, 3vw, 2.5rem)', color: 'rgba(255,255,255,0.6)',
           lineHeight: 1.3,
         }}>
           {isMen ? 'Style\nConfidence\nEveryday' : 'Elegant\nStylish\nYou'}
@@ -113,7 +113,7 @@ const CollectionPage = ({ category }) => {
           {/* Filter & Sort Bar */}
           <div style={{
             display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center',
-            gap: 12, marginBottom: 24, paddingBottom: 16, borderBottom: '1px solid rgba(201,168,76,0.2)',
+            gap: 12, marginBottom: 24, paddingBottom: 16, borderBottom: '1px solid #e2e8f0',
           }}>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
               <button
@@ -150,16 +150,16 @@ const CollectionPage = ({ category }) => {
           ) : products.length === 0 ? (
             <div style={{ textAlign: 'center', padding: '60px 0' }}>
               <div style={{ fontSize: 48, marginBottom: 16 }}>🔍</div>
-              <h3 style={{ color: '#ffffff', marginBottom: 8 }}>No products found</h3>
-              <p style={{ color: 'rgba(255, 255, 255, 0.65)', marginBottom: 24 }}>Try clearing filters or check back soon</p>
+              <h3 style={{ color: 'var(--navy)', marginBottom: 8 }}>No products found</h3>
+              <p style={{ color: 'var(--text-muted)', marginBottom: 24 }}>Try clearing filters or check back soon</p>
               {selectedSubCat && (
                 <button className="btn btn-primary btn-sm" onClick={() => setSelectedSubCat('')}>Show All</button>
               )}
             </div>
           ) : (
             <div className="collection-products-grid">
-              {products.map((product) => (
-                <ProductCard key={product._id} product={product} />
+              {products.map((product, idx) => (
+                <ProductCard key={product._id} product={product} cardIndex={idx} />
               ))}
             </div>
           )}

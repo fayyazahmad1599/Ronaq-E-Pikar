@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import { logout } from '../store/authSlice';
 import CartSidebar from './CartSidebar';
@@ -8,6 +8,15 @@ import {
   FiShoppingBag, FiHeart, FiUser, FiSearch,
   FiX, FiLogOut
 } from 'react-icons/fi';
+
+const NAV_LINKS = [
+  { to: '/', label: 'HOME' },
+  { to: '/products?newArrival=true', label: 'NEW ARRIVALS' },
+  { to: '/men', label: 'MEN' },
+  { to: '/women', label: 'WOMEN' },
+  { to: '/luxury', label: 'LUXURY' },
+  { to: '/wedding-edit', label: 'WEDDING EDIT' },
+];
 
 const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
@@ -18,6 +27,7 @@ const Navbar = () => {
 
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const location = useLocation();
   const { userInfo } = useSelector((state) => state.auth);
   const cartItems = useSelector((state) => state.cart.cartItems);
   const cartCount = cartItems.reduce((acc, item) => acc + item.qty, 0);
@@ -43,6 +53,17 @@ const Navbar = () => {
     }
   };
 
+  const isLinkActive = (to) => {
+    if (to === '/') return location.pathname === '/';
+    if (to.includes('newArrival=true')) {
+      return (
+        location.pathname === '/products' &&
+        new URLSearchParams(location.search).get('newArrival') === 'true'
+      );
+    }
+    return location.pathname === to;
+  };
+
   const handleLogout = () => {
     dispatch(logout());
     navigate('/');
@@ -56,7 +77,7 @@ const Navbar = () => {
           {/* Logo */}
           <Link to="/" className="nav-logo">
             <div className="logo-icon">
-              <RpLogo size={28} />
+              <RpLogo size={28} color="white" />
             </div>
             <div className="logo-text">
               <div className="logo-name">RONAQ-E-PIKAR</div>
@@ -66,12 +87,15 @@ const Navbar = () => {
 
           {/* Desktop Nav */}
           <div className="nav-links">
-            <Link to="/" className="nav-link">HOME</Link>
-            <Link to="/products?newArrival=true" className="nav-link">NEW ARRIVALS</Link>
-            <Link to="/men" className="nav-link">MEN</Link>
-            <Link to="/women" className="nav-link">WOMEN</Link>
-            <Link to="/luxury" className="nav-link">LUXURY</Link>
-            <Link to="/wedding-edit" className="nav-link">WEDDING EDIT</Link>
+            {NAV_LINKS.map((link) => (
+              <Link
+                key={link.to}
+                to={link.to}
+                className={`nav-link ${isLinkActive(link.to) ? 'active' : ''}`}
+              >
+                {link.label}
+              </Link>
+            ))}
           </div>
 
           {/* Actions */}
@@ -114,10 +138,10 @@ const Navbar = () => {
                 <div className="nav-dropdown" style={{ right: 0, left: 'auto', transform: 'none' }}>
                   <div style={{
                     padding: '8px 16px',
-                    borderBottom: '1px solid rgba(201, 168, 76, 0.2)',
+                    borderBottom: '1px solid #e2e8f0',
                     fontSize: 12,
-                    color: 'var(--gold)',
-                    fontWeight: 600,
+                    color: 'var(--navy)',
+                    fontWeight: 700,
                   }}>
                     {userInfo.name} ({userInfo.isAdmin ? 'Admin' : 'User'})
                   </div>
@@ -146,10 +170,10 @@ const Navbar = () => {
         {searchOpen && (
           <div style={{
             position: 'absolute', top: '100%', left: 0, right: 0,
-            background: 'rgba(11, 20, 36, 0.98)', backdropFilter: 'blur(12px)',
-            padding: '16px 24px', borderTop: '1px solid rgba(201, 168, 76, 0.25)',
-            borderBottom: '1px solid rgba(201, 168, 76, 0.25)',
-            boxShadow: '0 10px 30px rgba(0,0,0,0.7)', zIndex: 100
+            background: 'rgba(255, 255, 255, 0.98)', backdropFilter: 'blur(12px)',
+            padding: '16px 24px', borderTop: '1px solid #e2e8f0',
+            borderBottom: '1px solid #e2e8f0',
+            boxShadow: '0 10px 30px rgba(15, 35, 66, 0.12)', zIndex: 100
           }}>
             <form onSubmit={handleSearch} style={{ display: 'flex', gap: 12, maxWidth: 600, margin: '0 auto' }}>
               <input
@@ -179,7 +203,7 @@ const Navbar = () => {
           <div className="mobile-menu-header">
             <div className="nav-logo">
               <div className="logo-icon">
-                <RpLogo size={24} />
+                <RpLogo size={24} color="white" />
               </div>
               <div className="logo-text">
                 <div className="logo-name" style={{ color: 'white' }}>RONAQ-E-PIKAR</div>
@@ -191,18 +215,11 @@ const Navbar = () => {
             </button>
           </div>
           <div className="mobile-menu-links">
-            {[
-              { to: '/', label: 'HOME' },
-              { to: '/products?newArrival=true', label: 'NEW ARRIVALS' },
-              { to: '/men', label: 'MEN' },
-              { to: '/women', label: 'WOMEN' },
-              { to: '/luxury', label: 'LUXURY' },
-              { to: '/wedding-edit', label: 'WEDDING EDIT' },
-            ].map((link) => (
+            {NAV_LINKS.map((link) => (
               <Link
                 key={link.to}
                 to={link.to}
-                className="mobile-menu-link"
+                className={`mobile-menu-link ${isLinkActive(link.to) ? 'active' : ''}`}
                 onClick={() => setMobileOpen(false)}
               >
                 {link.label}

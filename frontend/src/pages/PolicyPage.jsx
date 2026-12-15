@@ -98,10 +98,10 @@ const PolicyPage = ({ type }) => {
         padding: '100px 0 60px', textAlign: 'center', color: 'white',
       }}>
         <div className="container">
-          <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: 4, color: 'var(--gold)', marginBottom: 12, textTransform: 'uppercase' }}>
+          <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: 4, color: '#bfdbfe', marginBottom: 12, textTransform: 'uppercase' }}>
             {content.eyebrow}
           </div>
-          <h1 style={{ fontFamily: 'Playfair Display', fontSize: 'clamp(2.2rem, 5vw, 3.6rem)' }}>{content.title}</h1>
+          <h1 style={{ fontFamily: 'Playfair Display', fontSize: 'clamp(2.2rem, 5vw, 3.6rem)', color: '#ffffff' }}>{content.title}</h1>
         </div>
       </div>
 
@@ -109,23 +109,24 @@ const PolicyPage = ({ type }) => {
         <div className="container" style={{ maxWidth: 860 }}>
           {content.sections.map((sec) => (
             <div key={sec.heading} style={{
-              background: 'rgba(15, 26, 46, 0.85)',
-              border: '1px solid rgba(201, 168, 76, 0.25)',
+              background: '#ffffff',
+              border: '1px solid #e2e8f0',
+              boxShadow: 'var(--shadow-sm)',
               borderRadius: 16,
               padding: 28,
               marginBottom: 24,
             }}>
-              <h2 style={{ fontFamily: 'Playfair Display', color: 'var(--gold)', fontSize: '1.4rem', marginBottom: 18 }}>
+              <h2 style={{ fontFamily: 'Playfair Display', color: 'var(--navy)', fontSize: '1.4rem', marginBottom: 18 }}>
                 {sec.heading}
               </h2>
               <div style={{ display: 'grid', gap: 14 }}>
                 {sec.rows.map(([label, desc]) => (
                   <div key={label} style={{
                     display: 'flex', flexDirection: 'column', gap: 4,
-                    paddingBottom: 12, borderBottom: '1px solid rgba(255,255,255,0.08)',
+                    paddingBottom: 12, borderBottom: '1px solid #eef2f6',
                   }}>
-                    <strong style={{ color: '#ffffff', fontSize: 15 }}>{label}</strong>
-                    <span style={{ color: 'rgba(255,255,255,0.72)', fontSize: 14 }}>{desc}</span>
+                    <strong style={{ color: 'var(--navy)', fontSize: 15 }}>{label}</strong>
+                    <span style={{ color: 'var(--text-muted)', fontSize: 14 }}>{desc}</span>
                   </div>
                 ))}
               </div>

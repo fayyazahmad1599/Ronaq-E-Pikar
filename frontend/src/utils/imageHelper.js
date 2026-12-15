@@ -107,6 +107,68 @@ export const resolveImageUrl = (url) => {
   return url;
 };
 
+export const WOMEN_CARD_VARIANTS = [
+  '/images/women-dress-0.jpg',
+  '/images/women-dress-1.jpg',
+  '/images/women-dress-2.jpg',
+  '/images/women-dress-3.jpg',
+  '/images/women-dress-4.jpg',
+  '/images/women-dress-5.jpg',
+  '/images/women-dress-6.jpg',
+  '/images/women-dress-7.jpg',
+];
+
+export const MEN_CARD_VARIANTS = [
+  '/images/men-dress-0.jpg',
+  '/images/men-dress-1.jpg',
+  '/images/men-dress-2.jpg',
+  '/images/men-dress-3.jpg',
+  '/images/men-dress-4.jpg',
+  '/images/men-dress-5.jpg',
+  '/images/men-dress-6.jpg',
+  '/images/men-dress-7.jpg',
+];
+
+export const isWomensProduct = (product) => {
+  if (!product) return false;
+  const cat = product.category?.toLowerCase();
+  if (cat === 'women') return true;
+  if (cat === 'men') return false;
+  const sub = product.subCategory?.toLowerCase() || '';
+  return ['lawn', 'chiffon', 'stitched', 'unstitched', 'winter', 'formal'].some((k) =>
+    sub.includes(k)
+  );
+};
+
+export const isMensProduct = (product) => {
+  if (!product) return false;
+  const cat = product.category?.toLowerCase();
+  if (cat === 'men') return true;
+  if (cat === 'women') return false;
+  const sub = product.subCategory?.toLowerCase() || '';
+  return ['kurta', 'shalwar kameez', 'waistcoat', 'suit', 'sherwani'].some((k) =>
+    sub.includes(k)
+  );
+};
+
+const pickCardVariant = (product, variants, cardIndex, fallbackSeed) => {
+  const idx =
+    typeof cardIndex === 'number'
+      ? Math.abs(cardIndex) % variants.length
+      : getHash(product._id || product.name || fallbackSeed) % variants.length;
+  return variants[idx];
+};
+
+export const getCardImage = (product, cardIndex) => {
+  if (isWomensProduct(product)) {
+    return pickCardVariant(product, WOMEN_CARD_VARIANTS, cardIndex, 'women');
+  }
+  if (isMensProduct(product)) {
+    return pickCardVariant(product, MEN_CARD_VARIANTS, cardIndex, 'men');
+  }
+  return getProductImage(product);
+};
+
 export const getProductImage = (product, fallbackIndex = 0) => {
   if (!product) return MEN_IMAGES[0];
 

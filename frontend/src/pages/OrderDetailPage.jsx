@@ -164,13 +164,13 @@ const OrderDetailPage = () => {
         {/* Top bar */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 16, marginBottom: 28 }}>
           <div>
-            <Link to="/orders" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: 'var(--gold)', fontSize: 14, marginBottom: 8 }}>
+            <Link to="/orders" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: 'var(--navy)', fontSize: 14, marginBottom: 8, fontWeight: 600 }}>
               <FiArrowLeft /> Back to My Orders
             </Link>
-            <h1 style={{ fontFamily: 'Playfair Display', color: '#ffffff', fontSize: 'clamp(1.6rem, 3vw, 2.2rem)' }}>
+            <h1 style={{ fontFamily: 'Playfair Display', color: 'var(--navy)', fontSize: 'clamp(1.6rem, 3vw, 2.2rem)' }}>
               Order #{order._id.slice(-8).toUpperCase()}
             </h1>
-            <p style={{ color: 'rgba(255,255,255,0.65)', fontSize: 13.5, marginTop: 4 }}>
+            <p style={{ color: 'var(--text-muted)', fontSize: 13.5, marginTop: 4 }}>
               Placed on {new Date(order.createdAt).toLocaleString('en-PK', { dateStyle: 'medium', timeStyle: 'short' })}
             </p>
           </div>
@@ -184,25 +184,26 @@ const OrderDetailPage = () => {
 
         {/* Status Banner */}
         <div style={{
-          background: 'rgba(15, 26, 46, 0.88)',
-          border: '1px solid rgba(201, 168, 76, 0.28)',
+          background: '#ffffff',
+          border: '1px solid #e2e8f0',
+          boxShadow: 'var(--shadow-sm)',
           borderRadius: 16,
           padding: 24,
           marginBottom: 28,
         }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 20 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: '#ffffff', fontWeight: 600 }}>
-              <FiCheckCircle color="var(--gold)" size={20} />
-              <span>Order Confirmed — Status: <strong style={{ color: 'var(--gold)' }}>{order.status}</strong></span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: 'var(--navy)', fontWeight: 600 }}>
+              <FiCheckCircle color="var(--navy)" size={20} />
+              <span>Order Confirmed — Status: <strong style={{ color: 'var(--navy)' }}>{order.status}</strong></span>
             </div>
             <span style={{
               padding: '4px 12px',
               borderRadius: 20,
               fontSize: 12,
               fontWeight: 700,
-              background: order.isPaid ? 'rgba(16, 185, 129, 0.15)' : 'rgba(201, 168, 76, 0.15)',
-              color: order.isPaid ? '#34d399' : 'var(--gold)',
-              border: `1px solid ${order.isPaid ? 'rgba(16,185,129,0.4)' : 'rgba(201,168,76,0.4)'}`,
+              background: order.isPaid ? '#ecfdf5' : '#eef2f7',
+              color: order.isPaid ? '#047857' : 'var(--navy)',
+              border: `1px solid ${order.isPaid ? '#a7f3d0' : '#cbd5e1'}`,
             }}>
               {order.isPaid
                 ? `Paid (${new Date(order.paidAt).toLocaleDateString()})`
@@ -223,10 +224,10 @@ const OrderDetailPage = () => {
                     <div style={{
                       height: 6,
                       borderRadius: 3,
-                      background: reached ? 'linear-gradient(90deg, #c9a84c, #e5c975)' : 'rgba(255,255,255,0.12)',
+                      background: reached ? 'var(--navy)' : '#e2e8f0',
                       marginBottom: 8,
                     }} />
-                    <span style={{ fontSize: 12, fontWeight: reached ? 700 : 400, color: reached ? 'var(--gold)' : 'rgba(255,255,255,0.45)' }}>
+                    <span style={{ fontSize: 12, fontWeight: reached ? 700 : 400, color: reached ? 'var(--navy)' : 'var(--text-light)' }}>
                       {stepName}
                     </span>
                   </div>
@@ -241,8 +242,8 @@ const OrderDetailPage = () => {
           <div style={{ display: 'grid', gap: 24 }}>
             {/* Shipping */}
             <div className="checkout-form-section">
-              <div className="checkout-section-title"><FiMapPin color="var(--gold)" /> Shipping Address</div>
-              <div style={{ color: 'rgba(255,255,255,0.85)', fontSize: 14.5, lineHeight: 1.8 }}>
+              <div className="checkout-section-title"><FiMapPin color="var(--navy)" /> Shipping Address</div>
+              <div style={{ color: 'var(--text-dark)', fontSize: 14.5, lineHeight: 1.8 }}>
                 <div><strong>{order.shippingAddress?.fullName}</strong> · {order.shippingAddress?.phone}</div>
                 <div>{order.shippingAddress?.address}</div>
                 <div>
@@ -250,18 +251,18 @@ const OrderDetailPage = () => {
                   {order.shippingAddress?.postalCode ? `, ${order.shippingAddress.postalCode}` : ''}, {order.shippingAddress?.country}
                 </div>
               </div>
-              <div style={{ marginTop: 12, fontSize: 13, color: order.isDelivered ? '#34d399' : 'rgba(255,255,255,0.6)', display: 'flex', alignItems: 'center', gap: 6 }}>
+              <div style={{ marginTop: 12, fontSize: 13, color: order.isDelivered ? '#047857' : 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: 6 }}>
                 <FiTruck /> {order.isDelivered ? `Delivered on ${new Date(order.deliveredAt).toLocaleDateString()}` : 'Estimated delivery: 2–5 business days across Pakistan'}
               </div>
             </div>
 
             {/* Payment */}
             <div className="checkout-form-section">
-              <div className="checkout-section-title"><FiCreditCard color="var(--gold)" /> Payment Information</div>
-              <div style={{ color: 'rgba(255,255,255,0.85)', fontSize: 14.5, lineHeight: 1.8 }}>
-                <div>Method: <strong style={{ color: 'var(--gold)' }}>{order.paymentMethod}</strong></div>
+              <div className="checkout-section-title"><FiCreditCard color="var(--navy)" /> Payment Information</div>
+              <div style={{ color: 'var(--text-dark)', fontSize: 14.5, lineHeight: 1.8 }}>
+                <div>Method: <strong style={{ color: 'var(--navy)' }}>{order.paymentMethod}</strong></div>
                 {order.paymentResult?.transactionId && (
-                  <div>Transaction ID: <code style={{ color: '#34d399' }}>{order.paymentResult.transactionId}</code></div>
+                  <div>Transaction ID: <code style={{ color: '#047857' }}>{order.paymentResult.transactionId}</code></div>
                 )}
                 {order.paymentResult?.walletNumber && (
                   <div>Sender Mobile: {order.paymentResult.walletNumber}</div>
@@ -279,8 +280,8 @@ const OrderDetailPage = () => {
 
               {/* Action for unpaid EasyPaisa / JazzCash without TID */}
               {!order.isPaid && walletInfo && !order.paymentResult?.transactionId && (
-                <form onSubmit={handleWalletSubmit} style={{ marginTop: 16, padding: 16, borderRadius: 10, background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(201,168,76,0.25)' }}>
-                  <div style={{ fontSize: 13, color: 'var(--gold)', marginBottom: 8, fontWeight: 600 }}>
+                <form onSubmit={handleWalletSubmit} style={{ marginTop: 16, padding: 16, borderRadius: 10, background: '#f8fafc', border: '1px solid #cbd5e1' }}>
+                  <div style={{ fontSize: 13, color: 'var(--navy)', marginBottom: 8, fontWeight: 600 }}>
                     Send Rs. {order.totalPrice?.toLocaleString()} to {order.paymentMethod}: {walletInfo.number} ({walletInfo.title})
                   </div>
                   <div className="form-row">
@@ -314,14 +315,14 @@ const OrderDetailPage = () => {
                       />
                     </div>
                     <div style={{ flex: 1 }}>
-                      <Link to={`/product/${item.product}`} style={{ fontSize: 15, fontWeight: 600, color: '#ffffff' }}>
+                      <Link to={`/product/${item.product}`} style={{ fontSize: 15, fontWeight: 600, color: 'var(--navy)' }}>
                         {item.name}
                       </Link>
-                      <div style={{ fontSize: 12.5, color: 'rgba(255,255,255,0.6)', marginTop: 2 }}>
+                      <div style={{ fontSize: 12.5, color: 'var(--text-muted)', marginTop: 2 }}>
                         {item.size && `Size: ${item.size}`} {item.color && `· Color: ${item.color}`} · Qty: {item.qty}
                       </div>
                     </div>
-                    <div style={{ fontWeight: 700, color: 'var(--gold)' }}>
+                    <div style={{ fontWeight: 700, color: 'var(--navy)' }}>
                       Rs. {(item.price * item.qty).toLocaleString()}
                     </div>
                   </div>
@@ -343,8 +344,8 @@ const OrderDetailPage = () => {
                 {order.shippingPrice === 0 ? 'FREE' : `Rs. ${order.shippingPrice?.toLocaleString()}`}
               </span>
             </div>
-            <div style={{ height: 1, background: 'rgba(201, 168, 76, 0.25)', margin: '14px 0' }} />
-            <div className="order-summary-item" style={{ fontSize: 18, fontWeight: 700, color: 'var(--gold)' }}>
+            <div style={{ height: 1, background: '#e2e8f0', margin: '14px 0' }} />
+            <div className="order-summary-item" style={{ fontSize: 18, fontWeight: 700, color: 'var(--navy)' }}>
               <span>Total</span>
               <span>Rs. {order.totalPrice?.toLocaleString()}</span>
             </div>
@@ -359,13 +360,13 @@ const OrderDetailPage = () => {
           display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20,
         }}>
           <div style={{
-            background: '#0e1726', border: '1px solid rgba(201,168,76,0.4)', borderRadius: 16,
-            padding: 28, maxWidth: 440, width: '100%', color: '#ffffff',
+            background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: 16,
+            padding: 28, maxWidth: 440, width: '100%', color: 'var(--navy)', boxShadow: 'var(--shadow-xl)',
           }}>
-            <h3 style={{ fontFamily: 'Playfair Display', color: 'var(--gold)', marginBottom: 8 }}>
+            <h3 style={{ fontFamily: 'Playfair Display', color: 'var(--navy)', marginBottom: 8 }}>
               Card Payment Checkout
             </h3>
-            <p style={{ fontSize: 12.5, color: 'rgba(255,255,255,0.65)', marginBottom: 18 }}>
+            <p style={{ fontSize: 12.5, color: 'var(--text-muted)', marginBottom: 18 }}>
               Enter your Visa / MasterCard details to complete payment of Rs. {order.totalPrice?.toLocaleString()}.
             </p>
             <form onSubmit={handleSandboxCardSubmit}>

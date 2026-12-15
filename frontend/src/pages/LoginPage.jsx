@@ -51,10 +51,10 @@ const LoginPage = () => {
         <div className="auth-visual-content">
           <div className="auth-visual-logo">
             <div style={{
-              width: 72, height: 72, background: 'rgba(201,168,76,0.2)',
+              width: 72, height: 72, background: 'rgba(255,255,255,0.14)',
               borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center',
-              border: '2px solid var(--gold)', margin: '0 auto',
-              fontFamily: 'Playfair Display', fontSize: 28, color: 'var(--gold)',
+              border: '2px solid rgba(255,255,255,0.6)', margin: '0 auto',
+              fontFamily: 'Playfair Display', fontSize: 28, color: '#ffffff',
             }}>R</div>
           </div>
           <h2>Welcome Back</h2>
@@ -65,7 +65,7 @@ const LoginPage = () => {
           <div style={{ marginTop: 40, display: 'flex', gap: 24, justifyContent: 'center' }}>
             {[['10K+', 'Customers'], ['500+', 'Designs'], ['100%', 'Satisfaction']].map(([num, lbl]) => (
               <div key={lbl} style={{ textAlign: 'center' }}>
-                <div style={{ fontFamily: 'Playfair Display', fontSize: '1.8rem', color: 'var(--gold)' }}>{num}</div>
+                <div style={{ fontFamily: 'Playfair Display', fontSize: '1.8rem', color: '#ffffff' }}>{num}</div>
                 <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.6)' }}>{lbl}</div>
               </div>
             ))}
@@ -132,11 +132,11 @@ const LoginPage = () => {
 
           {/* Demo Credentials */}
           <div style={{
-            marginTop: 24, background: 'rgba(255, 255, 255, 0.04)', padding: 16,
-            borderRadius: 8, border: '1px solid rgba(201, 168, 76, 0.25)',
+            marginTop: 24, background: '#f8fafc', padding: 16,
+            borderRadius: 8, border: '1px solid #e2e8f0',
           }}>
-            <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--gold)', marginBottom: 8 }}>Demo Credentials:</div>
-            <div style={{ fontSize: 12, color: 'rgba(255, 255, 255, 0.7)' }}>
+            <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--navy)', marginBottom: 8 }}>Demo Credentials:</div>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
               <div>Admin: <code>admin@ronaqepikar.com</code> / <code>admin123</code></div>
               <div style={{ marginTop: 4 }}>User: <code>ali@example.com</code> / <code>test123</code></div>
             </div>

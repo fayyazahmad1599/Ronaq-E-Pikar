@@ -1,66 +1,56 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { addToCart } from '../store/cartSlice';
 import { setCredentials } from '../store/authSlice';
-import { FiHeart, FiEye, FiShoppingBag } from 'react-icons/fi';
-import { AiFillStar, AiOutlineStar } from 'react-icons/ai';
+import { FiHeart } from 'react-icons/fi';
+import { AiFillStar } from 'react-icons/ai';
 import toast from 'react-hot-toast';
 import API from '../api/axios';
-import { getProductImage } from '../utils/imageHelper';
-
-const PLACEHOLDER = 'https://placehold.co/400x500/1a2744/c9a84c?text=R&font=playfair-display';
+import { getProductImage, getCardImage } from '../utils/imageHelper';
+import { getProductPricing } from '../utils/priceHelper';
+import './ProductCard.css';
 
 const COLOR_MAP = {
   'Navy Blue': '#1a2744', 'White': '#ffffff', 'Beige': '#c8ad8f',
-  'Black': '#000000', 'Maroon': '#800000', 'Olive': '#708238',
+  'Black': '#111111', 'Maroon': '#800000', 'Olive': '#708238',
   'Dark Blue': '#003087', 'Charcoal': '#36454f', 'Sky Blue': '#87ceeb',
   'Mint': '#3eb489', 'Cream': '#fffdd0', 'Off White': '#faf9f6',
   'Pink': '#ffc0cb', 'Lilac': '#c8a2c8', 'Yellow Mustard': '#e1ad21',
   'Coral': '#ff7f50', 'Powder Blue': '#b0e0e6', 'Blush Pink': '#ffb6c1',
   'Mauve': '#e0b0ff', 'Wine Red': '#722f37', 'Emerald': '#50c878',
   'Royal Blue': '#4169e1', 'Dusty Rose': '#dcae96', 'Ivory': '#fffff0',
-  'Sage Green': '#b2ac88', 'Gold': '#ffd700', 'Camel': '#c19a6b',
+  'Sage Green': '#b2ac88', 'Gold': '#d4af37', 'Camel': '#c19a6b',
   'Deep Red': '#8b0000', 'Teal': '#008080', 'Burgundy': '#800020',
   'Forest Green': '#228b22',
 };
 
-const Stars = ({ rating }) => (
-  <div className="stars">
-    {[1, 2, 3, 4, 5].map((star) =>
-      star <= Math.round(rating) ? (
-        <AiFillStar key={star} />
-      ) : (
-        <AiOutlineStar key={star} />
-      )
-    )}
-  </div>
-);
-
-const ProductCard = ({ product }) => {
+const ProductCard = ({ product, cardIndex }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { userInfo } = useSelector((state) => state.auth);
-  const [wishlisted, setWishlisted] = useState(
-    Boolean(userInfo?.wishlist?.some((id) => id === product._id || id?._id === product._id))
+
+  const [selectedColor, setSelectedColor] = useState(product.colors?.[0] || '');
+  const wishlisted = Boolean(
+    userInfo?.wishlist?.some((id) => id === product._id || id?._id === product._id)
   );
 
-  useEffect(() => {
-    setWishlisted(
-      Boolean(userInfo?.wishlist?.some((id) => id === product._id || id?._id === product._id))
-    );
-  }, [userInfo, product._id]);
+  const cardImage = getCardImage(product, cardIndex);
+  const detailUrl =
+    typeof cardIndex === 'number'
+      ? `/product/${product._id}?v=${cardIndex}`
+      : `/product/${product._id}`;
 
-  const handleAddToCart = (e) => {
+  const handleBuyNow = (e) => {
     e.preventDefault();
     e.stopPropagation();
     const size = product.sizes?.[0] || 'M';
-    const color = product.colors?.[0] || '';
-    dispatch(addToCart({ ...product, qty: 1, size, color }));
+    const color = selectedColor || product.colors?.[0] || '';
+    dispatch(addToCart({ ...product, qty: 1, size, color, selectedImage: cardImage }));
     window.dispatchEvent(new Event('open-cart'));
     toast.success(`${product.name} added to cart!`, {
-      style: { background: '#1a2744', color: 'white' },
-      iconTheme: { primary: '#c9a84c', secondary: 'white' },
+      style: { background: '#111827', color: '#ffffff' },
+      iconTheme: { primary: '#c9a84c', secondary: '#111827' },
     });
   };
 
@@ -75,7 +65,6 @@ const ProductCard = ({ product }) => {
     try {
       const { data } = await API.put(`/users/wishlist/${product._id}`);
       const nextState = !wishlisted;
-      setWishlisted(nextState);
       dispatch(setCredentials({ ...userInfo, wishlist: data.wishlist }));
       toast.success(nextState ? 'Added to wishlist!' : 'Removed from wishlist');
     } catch {
@@ -83,97 +72,129 @@ const ProductCard = ({ product }) => {
     }
   };
 
-  const discountPercent = product.isSale && product.originalPrice
-    ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
-    : product.discount || 0;
+  const { currentPrice, originalPrice, discountPercent } = getProductPricing(product);
+
+  const isLowStock = product.countInStock > 0 && product.countInStock <= 5;
+  const topTag = product.isNewArrival
+    ? 'NEW ARRIVAL'
+    : isLowStock
+    ? 'LIMITED STOCK'
+    : product.isFeatured
+    ? 'BEST SELLER'
+    : (product.fabric || product.category || 'SIGNATURE').toUpperCase();
+
+  const subtitleText = isLowStock
+    ? 'LOW STOCK'
+    : [product.fabric, product.subCategory].filter(Boolean).join(' | ') || product.category;
+
+  const ratingValue = product.rating ? Number(product.rating).toFixed(1) : null;
+  const visibleColors = product.colors?.slice(0, 3) || [];
+  const extraColorsCount = (product.colors?.length || 0) - visibleColors.length;
 
   return (
-    <Link to={`/product/${product._id}`} className="product-card">
-      <div className="product-img-wrap">
+    <Link
+      to={detailUrl}
+      state={{ cardImage, cardIndex }}
+      className="zc-product-card"
+    >
+      {/* Top Framed Image Box */}
+      <div className="zc-img-box">
+        <span className={`zc-top-tag ${isLowStock ? 'is-alert' : ''}`}>{topTag}</span>
+
+        <button
+          type="button"
+          className={`zc-wishlist-btn ${wishlisted ? 'is-active' : ''}`}
+          onClick={handleWishlist}
+          title={wishlisted ? 'Remove from Wishlist' : 'Add to Wishlist'}
+          aria-label="Wishlist"
+        >
+          <FiHeart size={15} fill={wishlisted ? 'currentColor' : 'none'} />
+        </button>
+
         <img
-          src={getProductImage(product)}
+          src={cardImage}
           alt={product.name}
-          onError={(e) => { e.target.src = getProductImage(product, 1); }}
+          className="zc-card-img"
+          onError={(e) => {
+            e.currentTarget.src = getProductImage(product, 1);
+          }}
           loading="lazy"
         />
-        {/* Badges */}
-        <div className="product-badges">
-          {product.isSale && discountPercent > 0 && (
-            <span className="badge badge-sale">{discountPercent}% OFF</span>
-          )}
-          {product.isNewArrival && <span className="badge badge-new">New</span>}
-          {product.isFeatured && !product.isSale && <span className="badge badge-featured">Featured</span>}
-        </div>
-
-        {/* Action buttons */}
-        <div className="product-actions">
-          <button
-            className={`product-action-btn ${wishlisted ? 'wishlisted' : ''}`}
-            onClick={handleWishlist}
-            title="Wishlist"
-          >
-            {wishlisted ? '❤️' : <FiHeart size={16} />}
-          </button>
-          <button
-            className="product-action-btn"
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              navigate(`/product/${product._id}`);
-            }}
-            title="Quick View"
-          >
-            <FiEye size={16} />
-          </button>
-        </div>
-
-        {/* Add to cart overlay */}
-        <button className="product-add-btn" onClick={handleAddToCart}>
-          <FiShoppingBag size={13} style={{ marginRight: 6 }} />
-          Add to Bag
-        </button>
       </div>
 
-      <div className="product-info">
-        {/* Colors */}
-        {product.colors?.length > 0 && (
-          <div className="product-colors">
-            {product.colors.slice(0, 4).map((color) => (
-              <span
-                key={color}
-                className="color-dot"
-                style={{
-                  background: COLOR_MAP[color] || '#ccc',
-                  borderColor: COLOR_MAP[color] === '#ffffff' ? '#ddd' : 'transparent',
-                }}
-                title={color}
-              />
-            ))}
-            {product.colors.length > 4 && (
-              <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>+{product.colors.length - 4}</span>
+      {/* Bottom Info Body */}
+      <div className="zc-card-body">
+        {/* Row 1: Title + Discount % */}
+        <div className="zc-row-top">
+          <div className="zc-title" title={product.name}>
+            {product.name}
+          </div>
+          {discountPercent > 0 && (
+            <span className="zc-discount-tag">{discountPercent}% OFF</span>
+          )}
+        </div>
+
+        {/* Row 2: Subtitle / Fabric / Low Stock */}
+        <div className={`zc-subtitle ${isLowStock ? 'is-low-stock' : ''}`}>
+          {subtitleText}
+        </div>
+
+        {/* Row 3: Color Swatches + Single Star Rating */}
+        <div className="zc-row-meta">
+          <div className="zc-swatches">
+            {visibleColors.map((color) => {
+              const hex = COLOR_MAP[color] || '#9ca3af';
+              const isSelected = (selectedColor || visibleColors[0]) === color;
+              const isLight = ['#ffffff', '#faf9f6', '#fffdd0', '#fffff0'].includes(
+                hex.toLowerCase()
+              );
+              return (
+                <button
+                  key={color}
+                  type="button"
+                  className={`zc-swatch-dot ${isSelected ? 'is-selected' : ''} ${
+                    isLight ? 'is-light' : ''
+                  }`}
+                  style={{ backgroundColor: hex }}
+                  title={color}
+                  aria-label={`Select color ${color}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    setSelectedColor(color);
+                  }}
+                />
+              );
+            })}
+            {extraColorsCount > 0 && (
+              <span className="zc-swatch-more">+{extraColorsCount}</span>
             )}
           </div>
-        )}
 
-        <div className="product-name">{product.name}</div>
+          {ratingValue && (
+            <div className="zc-rating">
+              <AiFillStar className="zc-rating-star" size={14} />
+              <span className="zc-rating-val">{ratingValue}</span>
+            </div>
+          )}
+        </div>
 
-        {/* Rating */}
-        {product.numReviews > 0 && (
-          <div className="product-rating">
-            <Stars rating={product.rating} />
-            <span className="rating-count">({product.numReviews})</span>
+        {/* Row 4: Stacked Prices + Navy Pill Buy Now Button */}
+        <div className="zc-row-footer">
+          <div className="zc-price-stack">
+            {originalPrice > currentPrice && (
+              <span className="zc-price-original">
+                Rs.{originalPrice.toLocaleString()}
+              </span>
+            )}
+            <span className="zc-price-current">
+              Rs.{currentPrice.toLocaleString()}
+            </span>
           </div>
-        )}
 
-        {/* Price */}
-        <div className="product-price">
-          <span className="price-current">Rs. {product.price?.toLocaleString()}</span>
-          {product.originalPrice && product.originalPrice > product.price && (
-            <span className="price-original">Rs. {product.originalPrice?.toLocaleString()}</span>
-          )}
-          {discountPercent > 0 && (
-            <span className="price-discount">-{discountPercent}%</span>
-          )}
+          <button type="button" className="zc-buy-btn" onClick={handleBuyNow}>
+            Buy Now
+          </button>
         </div>
       </div>
     </Link>

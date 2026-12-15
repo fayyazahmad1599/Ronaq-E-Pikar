@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useParams, Link, useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import API from '../api/axios';
 import { addToCart } from '../store/cartSlice';
@@ -7,7 +7,13 @@ import { setCredentials } from '../store/authSlice';
 import { FiShoppingBag, FiHeart, FiShare2, FiChevronRight } from 'react-icons/fi';
 import { AiFillStar, AiOutlineStar } from 'react-icons/ai';
 import toast from 'react-hot-toast';
-import { getProductImages } from '../utils/imageHelper';
+import {
+  getProductImages,
+  getCardImage,
+  isWomensProduct,
+  isMensProduct,
+} from '../utils/imageHelper';
+import { getProductPricing } from '../utils/priceHelper';
 import ProductCard from '../components/ProductCard';
 import './ProductDetailPage.css';
 
@@ -31,6 +37,8 @@ const Stars = ({ rating, size = 16 }) => (
 
 const ProductDetailPage = () => {
   const { id } = useParams();
+  const [searchParams] = useSearchParams();
+  const location = useLocation();
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { userInfo } = useSelector((state) => state.auth);
@@ -42,13 +50,11 @@ const ProductDetailPage = () => {
   const [selectedSize, setSelectedSize] = useState('');
   const [selectedColor, setSelectedColor] = useState('');
   const [qty, setQty] = useState(1);
-  const [reviewRating, setReviewRating] = useState(5);
-  const [reviewComment, setReviewComment] = useState('');
-  const [submittingReview, setSubmittingReview] = useState(false);
 
   const fetchProduct = useCallback(async () => {
     try {
       setLoading(true);
+      setSelectedImg(0);
       const { data } = await API.get(`/products/${id}`);
       setProduct(data);
       setSelectedSize(data.sizes?.[0] || '');
@@ -99,29 +105,37 @@ const ProductDetailPage = () => {
     }
   };
 
-  const handleReviewSubmit = async (e) => {
-    e.preventDefault();
-    if (!userInfo) {
-      toast.error('Please login to submit a review');
-      navigate(`/login?redirect=/product/${id}`);
-      return;
-    }
-    setSubmittingReview(true);
-    try {
-      await API.post(`/products/${id}/reviews`, { rating: reviewRating, comment: reviewComment });
-      toast.success('Thank you! Review added.');
-      setReviewComment('');
-      fetchProduct();
-    } catch (err) {
-      toast.error(err.response?.data?.message || 'Could not submit review');
-    } finally {
-      setSubmittingReview(false);
-    }
-  };
+  const variantParam = searchParams.get('v');
+  const parsedVariant =
+    variantParam !== null && variantParam !== '' && !Number.isNaN(Number(variantParam))
+      ? Number(variantParam)
+      : location.state?.cardIndex;
+  const almariImg = variantParam === null ? location.state?.almariImage : null;
+  const isAlmariCutout = almariImg === '/images/almari-bridal-dress-v2.png';
+  const useStudioVariant = (!almariImg && (isWomensProduct(product) || isMensProduct(product))) || isAlmariCutout;
+
+  const images = isAlmariCutout
+    ? [almariImg]
+    : almariImg
+    ? [almariImg, ...getProductImages(product).filter((img) => img !== almariImg)]
+    : useStudioVariant
+    ? [
+        location.state?.cardImage ||
+          getCardImage(product, typeof parsedVariant === 'number' ? parsedVariant : undefined),
+      ]
+    : getProductImages(product);
 
   const handleAddToCart = () => {
     if (!selectedSize) { toast.error('Please select a size'); return; }
-    dispatch(addToCart({ ...product, qty, size: selectedSize, color: selectedColor }));
+    dispatch(
+      addToCart({
+        ...product,
+        qty,
+        size: selectedSize,
+        color: selectedColor,
+        selectedImage: images[selectedImg] || images[0],
+      })
+    );
     window.dispatchEvent(new Event('open-cart'));
     toast.success(`${product.name} added to cart!`, {
       style: { background: '#1a2744', color: 'white' },
@@ -132,10 +146,8 @@ const ProductDetailPage = () => {
   if (loading) return <div className="loader-wrap" style={{ minHeight: '60vh' }}><div className="loader" /></div>;
   if (!product) return <div style={{ textAlign: 'center', padding: '80px' }}>Product not found</div>;
 
-  const images = getProductImages(product);
-  const discountPct = product.originalPrice && product.originalPrice > product.price
-    ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
-    : 0;
+  const { currentPrice, originalPrice: displayOriginalPrice, discountPercent: discountPct } =
+    getProductPricing(product);
 
   return (
     <div className="product-detail-page-wrap">
@@ -157,7 +169,7 @@ const ProductDetailPage = () => {
           <div className="product-detail-grid">
             {/* Gallery (Compact image & natural shared scroll with details) */}
             <div className="product-gallery">
-              <div className="gallery-main">
+              <div className={`gallery-main ${useStudioVariant ? 'is-studio-view' : ''}`}>
                 <img
                   src={images[selectedImg] || PLACEHOLDER}
                   alt={product.name}
@@ -186,7 +198,7 @@ const ProductDetailPage = () => {
 
               <div className="detail-rating">
                 <Stars rating={product.rating} />
-                <span style={{ fontSize: 13.5, color: 'rgba(255, 255, 255, 0.7)' }}>
+                <span style={{ fontSize: 13.5, color: 'var(--text-muted)' }}>
                   {product.rating?.toFixed(1)} · {product.numReviews} reviews
                 </span>
                 <span className={`stock-badge-pill ${product.countInStock > 0 ? 'in-stock' : 'out-of-stock'}`}>
@@ -195,9 +207,9 @@ const ProductDetailPage = () => {
               </div>
 
               <div className="detail-price">
-                <span className="detail-price-current">Rs. {product.price?.toLocaleString()}</span>
-                {product.originalPrice && product.originalPrice > product.price && (
-                  <span className="detail-price-original">Rs. {product.originalPrice?.toLocaleString()}</span>
+                <span className="detail-price-current">Rs. {currentPrice.toLocaleString()}</span>
+                {displayOriginalPrice > currentPrice && (
+                  <span className="detail-price-original">Rs. {displayOriginalPrice.toLocaleString()}</span>
                 )}
                 {discountPct > 0 && <span className="detail-price-off">{discountPct}% OFF</span>}
               </div>
@@ -278,74 +290,25 @@ const ProductDetailPage = () => {
               </div>
 
               {product.fabric && (
-                <div style={{ marginTop: 18, fontSize: 13.5, color: 'rgba(255,255,255,0.72)' }}>
-                  <strong style={{ color: 'var(--gold)' }}>Fabric:</strong> {product.fabric}
+                <div style={{ marginTop: 18, fontSize: 13.5, color: 'var(--text-muted)' }}>
+                  <strong style={{ color: 'var(--navy)' }}>Fabric:</strong> {product.fabric}
                 </div>
               )}
               {product.description && (
-                <p style={{ marginTop: 12, fontSize: 14, color: 'rgba(255,255,255,0.75)', lineHeight: 1.7 }}>
+                <p style={{ marginTop: 12, fontSize: 14, color: 'var(--text-dark)', lineHeight: 1.7 }}>
                   {product.description}
                 </p>
               )}
             </div>
           </div>
 
-          {/* Reviews Section */}
-          <div style={{ marginTop: 56, paddingTop: 40, borderTop: '1px solid rgba(201,168,76,0.2)' }}>
-            <h2 style={{ fontFamily: 'Playfair Display', color: '#ffffff', marginBottom: 24 }}>
-              Customer Reviews ({product.numReviews || 0})
-            </h2>
-            <div className="checkout-grid">
-              <div>
-                {(!product.reviews || product.reviews.length === 0) ? (
-                  <p style={{ color: 'rgba(255,255,255,0.6)', fontSize: 14 }}>No reviews yet. Be the first to review this piece!</p>
-                ) : (
-                  <div style={{ display: 'grid', gap: 14 }}>
-                    {product.reviews.map((rev) => (
-                      <div key={rev._id} style={{ background: 'rgba(15,26,46,0.85)', border: '1px solid rgba(201,168,76,0.2)', borderRadius: 12, padding: 16 }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
-                          <strong style={{ color: '#ffffff', fontSize: 14 }}>{rev.name}</strong>
-                          <Stars rating={rev.rating} size={14} />
-                        </div>
-                        <p style={{ color: 'rgba(255,255,255,0.75)', fontSize: 13.5 }}>{rev.comment}</p>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              <div style={{ background: 'rgba(15,26,46,0.85)', border: '1px solid rgba(201,168,76,0.25)', borderRadius: 14, padding: 22 }}>
-                <h3 style={{ fontFamily: 'Playfair Display', color: 'var(--gold)', marginBottom: 14, fontSize: '1.15rem' }}>Write a Review</h3>
-                <form onSubmit={handleReviewSubmit}>
-                  <div className="input-group">
-                    <label>Rating</label>
-                    <select className="form-input" value={reviewRating} onChange={(e) => setReviewRating(Number(e.target.value))}>
-                      <option value={5}>5 - Excellent</option>
-                      <option value={4}>4 - Very Good</option>
-                      <option value={3}>3 - Good</option>
-                      <option value={2}>2 - Fair</option>
-                      <option value={1}>1 - Poor</option>
-                    </select>
-                  </div>
-                  <div className="input-group">
-                    <label>Your Comment</label>
-                    <textarea className="form-input" rows={3} value={reviewComment} onChange={(e) => setReviewComment(e.target.value)} required placeholder="Share your thoughts on fabric & fit..." />
-                  </div>
-                  <button type="submit" className="btn btn-primary btn-sm" disabled={submittingReview}>
-                    {submittingReview ? 'Submitting...' : 'Submit Review'}
-                  </button>
-                </form>
-              </div>
-            </div>
-          </div>
-
           {/* Related Products */}
           {related.length > 0 && (
             <div style={{ marginTop: 56 }}>
-              <h2 style={{ fontFamily: 'Playfair Display', color: '#ffffff', marginBottom: 24 }}>You May Also Like</h2>
+              <h2 style={{ fontFamily: 'Playfair Display', color: 'var(--navy)', marginBottom: 24 }}>You May Also Like</h2>
               <div className="collection-products-grid">
-                {related.slice(0, 4).map((item) => (
-                  <ProductCard key={item._id} product={item} />
+                {related.slice(0, 4).map((item, idx) => (
+                  <ProductCard key={item._id} product={item} cardIndex={idx} />
                 ))}
               </div>
             </div>

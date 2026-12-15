@@ -54,7 +54,7 @@ const CartSidebar = ({ open, onClose }) => {
               <div key={idx} className="cart-item">
                 <div className="cart-item-img">
                   <img
-                    src={getProductImage(item)}
+                    src={item.selectedImage || getProductImage(item)}
                     alt={item.name}
                     onError={(e) => { e.target.src = getProductImage(item, 1); }}
                   />

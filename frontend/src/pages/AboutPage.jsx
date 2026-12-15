@@ -15,8 +15,8 @@ const AboutPage = () => (
       padding: '100px 0 60px', textAlign: 'center', color: 'white',
     }}>
       <div className="container">
-        <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: 4, color: 'var(--gold)', marginBottom: 12, textTransform: 'uppercase' }}>About Ronaq-e-Pikar</div>
-        <h1 style={{ fontFamily: 'Playfair Display', fontSize: 'clamp(2.5rem, 5vw, 4rem)', marginBottom: 16 }}>Our Story</h1>
+        <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: 4, color: '#bfdbfe', marginBottom: 12, textTransform: 'uppercase' }}>About Ronaq-e-Pikar</div>
+        <h1 style={{ fontFamily: 'Playfair Display', fontSize: 'clamp(2.5rem, 5vw, 4rem)', color: '#ffffff', marginBottom: 16 }}>Our Story</h1>
         <p style={{ color: 'rgba(255,255,255,0.7)', fontSize: '1.1rem', maxWidth: 600, margin: '0 auto' }}>
           A passion for tradition. A vision for tomorrow.
         </p>
@@ -33,7 +33,7 @@ const AboutPage = () => (
             <div className="about-img-sm">
               <div style={{ background: 'var(--navy)', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 12 }}>
                 <div style={{ textAlign: 'center', color: 'white', padding: 20 }}>
-                  <div style={{ fontFamily: 'Playfair Display', fontSize: 48, color: 'var(--gold)', fontWeight: 700 }}>2+</div>
+                  <div style={{ fontFamily: 'Playfair Display', fontSize: 48, color: '#ffffff', fontWeight: 700 }}>2+</div>
                   <div style={{ fontSize: 13, opacity: 0.8 }}>Years of Trust</div>
                 </div>
               </div>
@@ -75,10 +75,10 @@ const AboutPage = () => (
     </section>
 
     {/* CTA */}
-    <section style={{ background: 'rgba(15, 26, 46, 0.75)', padding: '60px 0', textAlign: 'center', borderTop: '1px solid rgba(201, 168, 76, 0.2)', borderBottom: '1px solid rgba(201, 168, 76, 0.2)' }}>
+    <section style={{ background: '#f8fafc', padding: '60px 0', textAlign: 'center', borderTop: '1px solid #e2e8f0', borderBottom: '1px solid #e2e8f0' }}>
       <div className="container">
-        <h2 style={{ fontFamily: 'Playfair Display', color: '#ffffff', marginBottom: 16 }}>Be Part of Our Story</h2>
-        <p style={{ color: 'rgba(255, 255, 255, 0.7)', marginBottom: 32 }}>Explore our latest collections and experience the elegance of Ronaq-e-Pikar.</p>
+        <h2 style={{ fontFamily: 'Playfair Display', color: 'var(--navy)', marginBottom: 16 }}>Be Part of Our Story</h2>
+        <p style={{ color: 'var(--text-muted)', marginBottom: 32 }}>Explore our latest collections and experience the elegance of Ronaq-e-Pikar.</p>
         <div style={{ display: 'flex', gap: 16, justifyContent: 'center' }}>
           <Link to="/women" className="btn btn-primary btn-lg">Shop Women's</Link>
           <Link to="/men" className="btn btn-outline btn-lg">Shop Men's</Link>
@@ -117,8 +117,8 @@ export const ContactPage = () => {
     <div>
     <div style={{ background: 'linear-gradient(135deg, var(--navy-dark), var(--navy))', padding: '100px 0 60px', textAlign: 'center', color: 'white' }}>
       <div className="container">
-        <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: 4, color: 'var(--gold)', marginBottom: 12, textTransform: 'uppercase' }}>Get in Touch</div>
-        <h1 style={{ fontFamily: 'Playfair Display', fontSize: 'clamp(2.5rem, 5vw, 4rem)', marginBottom: 16 }}>Contact Us</h1>
+        <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: 4, color: '#bfdbfe', marginBottom: 12, textTransform: 'uppercase' }}>Get in Touch</div>
+        <h1 style={{ fontFamily: 'Playfair Display', fontSize: 'clamp(2.5rem, 5vw, 4rem)', color: '#ffffff', marginBottom: 16 }}>Contact Us</h1>
         <p style={{ color: 'rgba(255,255,255,0.7)', fontSize: '1.1rem' }}>We'd love to hear from you</p>
       </div>
     </div>
@@ -128,8 +128,8 @@ export const ContactPage = () => {
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 60 }}>
           {/* Contact Info */}
           <div>
-            <h2 style={{ fontFamily: 'Playfair Display', color: '#ffffff', marginBottom: 24 }}>Visit Us</h2>
-            <p style={{ color: 'rgba(255, 255, 255, 0.7)', marginBottom: 32, lineHeight: 1.8 }}>
+            <h2 style={{ fontFamily: 'Playfair Display', color: 'var(--navy)', marginBottom: 24 }}>Visit Us</h2>
+            <p style={{ color: 'var(--text-muted)', marginBottom: 32, lineHeight: 1.8 }}>
               We're here to help! Reach out to us via phone, email, or visit our store.
             </p>
             {[
@@ -137,32 +137,32 @@ export const ContactPage = () => {
               { icon: <FiPhone />, title: 'Phone Number', desc: '+92 300 1234567\n+92 42 35761234' },
               { icon: <FiMail />, title: 'Email Address', desc: 'info@ronaqepikar.com\nsupport@ronaqepikar.com' },
             ].map((item) => (
-              <div key={item.title} style={{ display: 'flex', gap: 16, marginBottom: 24, padding: 20, background: 'rgba(15, 26, 46, 0.85)', border: '1px solid rgba(201, 168, 76, 0.22)', borderRadius: 12 }}>
-                <div style={{ width: 48, height: 48, background: 'rgba(201, 168, 76, 0.15)', color: 'var(--gold)', border: '1px solid rgba(201, 168, 76, 0.3)', borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20, flexShrink: 0 }}>
+              <div key={item.title} style={{ display: 'flex', gap: 16, marginBottom: 24, padding: 20, background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 12 }}>
+                <div style={{ width: 48, height: 48, background: '#eef2f7', color: 'var(--navy)', border: '1px solid #cbd5e1', borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20, flexShrink: 0 }}>
                   {item.icon}
                 </div>
                 <div>
-                  <div style={{ fontWeight: 600, color: 'var(--gold)', marginBottom: 4 }}>{item.title}</div>
-                  <div style={{ fontSize: 14, color: 'rgba(255, 255, 255, 0.7)', whiteSpace: 'pre-line' }}>{item.desc}</div>
+                  <div style={{ fontWeight: 600, color: 'var(--navy)', marginBottom: 4 }}>{item.title}</div>
+                  <div style={{ fontSize: 14, color: 'var(--text-muted)', whiteSpace: 'pre-line' }}>{item.desc}</div>
                 </div>
               </div>
             ))}
             <div style={{ marginTop: 24 }}>
-              <div style={{ fontWeight: 600, color: 'var(--gold)', marginBottom: 12 }}>Business Hours</div>
-              <div style={{ fontSize: 14, color: 'rgba(255, 255, 255, 0.7)', lineHeight: 2 }}>
+              <div style={{ fontWeight: 600, color: 'var(--navy)', marginBottom: 12 }}>Business Hours</div>
+              <div style={{ fontSize: 14, color: 'var(--text-muted)', lineHeight: 2 }}>
                 Monday – Saturday: 10:00 AM – 8:00 PM<br />
                 Sunday: 12:00 PM – 6:00 PM
               </div>
             </div>
             <div style={{ display: 'flex', gap: 12, marginTop: 24 }}>
-              <a href="#" className="social-btn" style={{ background: 'rgba(15, 26, 46, 0.85)', color: 'var(--gold)', border: '1px solid rgba(201, 168, 76, 0.3)' }}><FiInstagram /></a>
-              <a href="#" className="social-btn" style={{ background: 'rgba(15, 26, 46, 0.85)', color: 'var(--gold)', border: '1px solid rgba(201, 168, 76, 0.3)' }}><FiFacebook /></a>
+              <a href="#" className="social-btn" style={{ background: '#ffffff', color: 'var(--navy)', border: '1px solid #cbd5e1' }}><FiInstagram /></a>
+              <a href="#" className="social-btn" style={{ background: '#ffffff', color: 'var(--navy)', border: '1px solid #cbd5e1' }}><FiFacebook /></a>
             </div>
           </div>
 
           {/* Contact Form */}
-          <div style={{ background: 'rgba(15, 26, 46, 0.85)', padding: 40, borderRadius: 20, border: '1px solid rgba(201, 168, 76, 0.25)', boxShadow: '0 8px 32px rgba(0,0,0,0.4)' }}>
-            <h2 style={{ fontFamily: 'Playfair Display', color: '#ffffff', marginBottom: 24 }}>Send a Message</h2>
+          <div style={{ background: '#ffffff', padding: 40, borderRadius: 20, border: '1px solid #e2e8f0', boxShadow: '0 8px 32px rgba(15, 35, 66, 0.08)' }}>
+            <h2 style={{ fontFamily: 'Playfair Display', color: 'var(--navy)', marginBottom: 24 }}>Send a Message</h2>
             <form onSubmit={handleSubmit}>
               <div className="form-row">
                 <div className="input-group"><label>Your Name *</label><input className="form-input" placeholder="Full Name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required /></div>

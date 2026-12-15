@@ -4,7 +4,22 @@ import { useSelector } from 'react-redux';
 import API from '../api/axios';
 import toast from 'react-hot-toast';
 import RpLogo from '../components/RpLogo';
-import { FiPlus, FiEdit, FiTrash2, FiArrowLeft, FiUpload, FiCheck, FiEye } from 'react-icons/fi';
+import {
+  FiPlus,
+  FiEdit,
+  FiTrash2,
+  FiArrowLeft,
+  FiUpload,
+  FiCheck,
+  FiEye,
+  FiCreditCard,
+  FiShoppingBag,
+  FiLayers,
+  FiUsers,
+  FiCalendar,
+  FiUserCheck,
+  FiActivity,
+} from 'react-icons/fi';
 
 const EMPTY_PRODUCT = {
   name: '',
@@ -233,11 +248,11 @@ const AdminPage = () => {
         <div className="admin-sidebar-header">
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             <div className="logo-icon" style={{ width: 40, height: 40 }}>
-              <RpLogo size={24} />
+              <RpLogo size={24} color="white" />
             </div>
             <div>
               <div className="logo-name" style={{ color: 'white', fontSize: 13 }}>RONAQ-E-PIKAR</div>
-              <div style={{ fontSize: 10, color: 'var(--gold)', letterSpacing: 2 }}>ADMIN PANEL</div>
+              <div style={{ fontSize: 10, color: '#bfdbfe', letterSpacing: 2 }}>ADMIN PANEL</div>
             </div>
           </div>
         </div>
@@ -270,18 +285,21 @@ const AdminPage = () => {
               <h1 className="admin-title">Dashboard</h1>
               <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>Welcome back, {userInfo?.name}</span>
             </div>
-            <div className="stats-cards">
+            <div className="stats-cards stats-cards-5">
               {[
-                { icon: '💰', label: 'Paid Revenue', value: `Rs. ${totalRevenue.toLocaleString()}`, color: '#d1fae5' },
-                { icon: '📦', label: 'Total Orders', value: orders.length, color: '#dbeafe' },
-                { icon: '👗', label: 'Total Products', value: products.length, color: '#f3e8ff' },
-                { icon: '👥', label: 'Total Users', value: users.length, color: '#fef3c7' },
-                { icon: '👀', label: 'Website Visitors', value: visitorStats.totalVisitors, color: '#fde68a' },
+                { icon: <FiCreditCard size={18} />, label: 'Paid Revenue', value: `Rs. ${totalRevenue.toLocaleString()}`, sub: 'Completed payments' },
+                { icon: <FiShoppingBag size={18} />, label: 'Total Orders', value: orders.length, sub: 'All customer orders' },
+                { icon: <FiLayers size={18} />, label: 'Total Products', value: products.length, sub: 'Active catalog items' },
+                { icon: <FiUsers size={18} />, label: 'Total Users', value: users.length, sub: 'Registered accounts' },
+                { icon: <FiEye size={18} />, label: 'Website Visitors', value: visitorStats.totalVisitors, sub: 'Unique site visitors' },
               ].map((stat) => (
-                <div key={stat.label} className="stat-card" style={{ borderLeft: `4px solid ${stat.color.replace('ff', 'aa')}` }}>
-                  <div className="stat-card-icon">{stat.icon}</div>
+                <div key={stat.label} className="stat-card">
+                  <div className="stat-card-top">
+                    <span className="stat-card-label">{stat.label}</span>
+                    <div className="stat-card-icon-badge">{stat.icon}</div>
+                  </div>
                   <div className="stat-card-value">{stat.value}</div>
-                  <div className="stat-card-label">{stat.label}</div>
+                  <div className="stat-card-sub">{stat.sub}</div>
                 </div>
               ))}
             </div>
@@ -327,8 +345,8 @@ const AdminPage = () => {
             </div>
 
             {showProductForm && (
-              <div style={{ background: 'rgba(15, 26, 46, 0.85)', borderRadius: 12, padding: 24, marginBottom: 24, border: '1px solid rgba(201, 168, 76, 0.25)' }}>
-                <h3 style={{ fontFamily: 'Playfair Display', color: '#ffffff', marginBottom: 20 }}>
+              <div style={{ background: '#ffffff', borderRadius: 12, padding: 24, marginBottom: 24, border: '1px solid #e2e8f0', boxShadow: 'var(--shadow-sm)' }}>
+                <h3 style={{ fontFamily: 'Playfair Display', color: 'var(--navy)', marginBottom: 20 }}>
                   {editingId ? 'Edit Product' : 'Add New Product'}
                 </h3>
                 <form onSubmit={handleSaveProduct}>
@@ -440,7 +458,7 @@ const AdminPage = () => {
                       <td>
                         <div>{order.paymentMethod} · {order.isPaid ? <span style={{ color: '#34d399' }}>Paid</span> : <span style={{ color: 'var(--gold)' }}>Unpaid</span>}</div>
                         {order.paymentResult?.transactionId && (
-                          <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.6)' }}>TID: {order.paymentResult.transactionId}</div>
+                          <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>TID: {order.paymentResult.transactionId}</div>
                         )}
                       </td>
                       <td><span className={`order-status-badge ${statusClass[order.status]}`}>{order.status}</span></td>
@@ -504,21 +522,24 @@ const AdminPage = () => {
           <>
             <div className="admin-header">
               <h1 className="admin-title">Website Visitors ({visitorStats.totalVisitors})</h1>
-              <span style={{ fontSize: 13, color: 'rgba(255,255,255,0.65)' }}>
+              <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>
                 Includes both guest visitors and logged-in customers
               </span>
             </div>
             <div className="stats-cards" style={{ marginBottom: 24 }}>
               {[
-                { icon: '👀', label: 'Unique Visitors', value: visitorStats.totalVisitors, color: '#fde68a' },
-                { icon: '📅', label: "Today's Visitors", value: visitorStats.todayVisitors, color: '#dbeafe' },
-                { icon: '🕵️', label: 'Guest Visitors', value: visitorStats.guestVisitors, color: '#f3e8ff' },
-                { icon: '🔄', label: 'Total Visits', value: visitorStats.totalVisits, color: '#d1fae5' },
+                { icon: <FiEye size={18} />, label: 'Unique Visitors', value: visitorStats.totalVisitors, sub: 'Total tracked' },
+                { icon: <FiCalendar size={18} />, label: "Today's Visitors", value: visitorStats.todayVisitors, sub: 'Active today' },
+                { icon: <FiUserCheck size={18} />, label: 'Guest Visitors', value: visitorStats.guestVisitors, sub: 'Browsing guests' },
+                { icon: <FiActivity size={18} />, label: 'Total Visits', value: visitorStats.totalVisits, sub: 'Cumulative sessions' },
               ].map((stat) => (
-                <div key={stat.label} className="stat-card" style={{ borderLeft: `4px solid ${stat.color.replace('ff', 'aa')}` }}>
-                  <div className="stat-card-icon">{stat.icon}</div>
+                <div key={stat.label} className="stat-card">
+                  <div className="stat-card-top">
+                    <span className="stat-card-label">{stat.label}</span>
+                    <div className="stat-card-icon-badge">{stat.icon}</div>
+                  </div>
                   <div className="stat-card-value">{stat.value}</div>
-                  <div className="stat-card-label">{stat.label}</div>
+                  <div className="stat-card-sub">{stat.sub}</div>
                 </div>
               ))}
             </div>
@@ -537,26 +558,26 @@ const AdminPage = () => {
                 </thead>
                 <tbody>
                   {visitors.length === 0 ? (
-                    <tr><td colSpan={7} style={{ textAlign: 'center', padding: 32, color: 'rgba(255,255,255,0.6)' }}>No visitors recorded yet.</td></tr>
+                    <tr><td colSpan={7} style={{ textAlign: 'center', padding: 32, color: 'var(--text-muted)' }}>No visitors recorded yet.</td></tr>
                   ) : visitors.map((v) => (
                     <tr key={v._id}>
                       <td>
                         {v.user ? (
                           <div>
-                            <div style={{ fontWeight: 600, color: '#ffffff' }}>{v.user.name}</div>
-                            <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.6)' }}>{v.user.email}</div>
+                            <div style={{ fontWeight: 600, color: 'var(--navy)' }}>{v.user.name}</div>
+                            <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{v.user.email}</div>
                           </div>
                         ) : (
                           <div>
-                            <div style={{ fontWeight: 500, color: 'rgba(255,255,255,0.85)' }}>Guest Visitor</div>
-                            <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.5)' }}>ID: {v.visitorId.slice(0, 10)}...</div>
+                            <div style={{ fontWeight: 500, color: 'var(--navy)' }}>Guest Visitor</div>
+                            <div style={{ fontSize: 11, color: 'var(--text-light)' }}>ID: {v.visitorId.slice(0, 10)}...</div>
                           </div>
                         )}
                       </td>
                       <td>
                         {v.user
                           ? <span className="badge badge-featured">Registered</span>
-                          : <span style={{ fontSize: 12, color: 'rgba(255,255,255,0.65)' }}>Guest</span>}
+                          : <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>Guest</span>}
                       </td>
                       <td>{v.device} · {v.browser}</td>
                       <td><code style={{ color: 'var(--gold)', fontSize: 12 }}>{v.lastPage}</code></td>
@@ -582,11 +603,11 @@ const AdminPage = () => {
                 <thead><tr><th>Name</th><th>Contact</th><th>Subject</th><th>Message</th><th>Status</th><th>Action</th></tr></thead>
                 <tbody>
                   {inquiries.length === 0 ? (
-                    <tr><td colSpan={6} style={{ textAlign: 'center', padding: 32, color: 'rgba(255,255,255,0.6)' }}>No customer inquiries yet.</td></tr>
+                    <tr><td colSpan={6} style={{ textAlign: 'center', padding: 32, color: 'var(--text-muted)' }}>No customer inquiries yet.</td></tr>
                   ) : inquiries.map((m) => (
                     <tr key={m._id}>
                       <td>{m.name}</td>
-                      <td><div>{m.email}</div><div style={{ fontSize: 12, color: 'rgba(255,255,255,0.6)' }}>{m.phone}</div></td>
+                      <td><div>{m.email}</div><div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{m.phone}</div></td>
                       <td>{m.subject}</td>
                       <td style={{ maxWidth: 280 }}>{m.message}</td>
                       <td><span className="badge badge-featured">{m.status}</span></td>

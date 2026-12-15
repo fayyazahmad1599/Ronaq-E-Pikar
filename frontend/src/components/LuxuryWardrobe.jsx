@@ -1,12 +1,6 @@
 import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useDispatch } from 'react-redux';
-import { addToCart } from '../store/cartSlice';
-import { getProductImage } from '../utils/imageHelper';
-import toast from 'react-hot-toast';
 import {
-  FiEye,
-  FiShoppingBag,
   FiArrowRight,
   FiChevronLeft,
   FiChevronRight,
@@ -15,6 +9,8 @@ import {
 } from 'react-icons/fi';
 import ProductCard from './ProductCard';
 import './LuxuryWardrobe.css';
+
+const ALMARI_HANGING_DRESS = '/images/almari-bridal-dress-v2.png';
 
 const LuxuryWardrobe = ({
   sectionId = 'wardrobe',
@@ -35,7 +31,6 @@ const LuxuryWardrobe = ({
   ctaLink,
 }) => {
   const navigate = useNavigate();
-  const dispatch = useDispatch();
 
   // Internal category state if not fully controlled from parent
   const [internalCategory, setInternalCategory] = useState(
@@ -43,7 +38,7 @@ const LuxuryWardrobe = ({
   );
   const currentCategory = propActiveCategory !== undefined ? propActiveCategory : internalCategory;
 
-  const [viewMode, setViewMode] = useState('wardrobe'); // 'wardrobe' | 'grid'
+  const [viewMode, setViewMode] = useState('grid'); // 'grid' | 'wardrobe'
 
   const scrollRef = useRef(null);
   const isPointerDown = useRef(false);
@@ -61,10 +56,23 @@ const LuxuryWardrobe = ({
     }
   };
 
-  // Filter products by selected category
+  // Filter products by selected category (interleave Men & Women when 'All' is selected)
   const filteredProducts = useMemo(() => {
     if (!products || products.length === 0) return [];
-    if (!currentCategory || currentCategory === 'All') return products;
+    if (!currentCategory || currentCategory === 'All') {
+      const men = products.filter((p) => p.category?.toLowerCase() === 'men');
+      const women = products.filter((p) => p.category?.toLowerCase() === 'women');
+      const others = products.filter(
+        (p) => !['men', 'women'].includes(p.category?.toLowerCase() || '')
+      );
+      const mixed = [];
+      const maxLen = Math.max(men.length, women.length);
+      for (let i = 0; i < maxLen; i += 1) {
+        if (i < men.length) mixed.push(men[i]);
+        if (i < women.length) mixed.push(women[i]);
+      }
+      return [...mixed, ...others];
+    }
     return products.filter(
       (p) => p.category?.toLowerCase() === currentCategory.toLowerCase()
     );
@@ -180,7 +188,9 @@ const LuxuryWardrobe = ({
       }
       return;
     }
-    navigate(`/product/${product._id}`);
+    navigate(`/product/${product._id}`, {
+      state: { almariImage: ALMARI_HANGING_DRESS },
+    });
   };
 
   // Horizontal wheel scroll
@@ -214,29 +224,6 @@ const LuxuryWardrobe = ({
     }
   };
 
-  // Instant Add to Cart
-  const handleAddToCart = (product, e) => {
-    if (e) {
-      e.stopPropagation();
-      e.preventDefault();
-    }
-    const size = product.sizes?.[0] || 'M';
-    const color = product.colors?.[0] || '';
-    dispatch(
-      addToCart({
-        ...product,
-        qty: 1,
-        size,
-        color,
-      })
-    );
-    window.dispatchEvent(new Event('open-cart'));
-    toast.success(`${product.name} added to cart!`, {
-      style: { background: '#0e1726', color: '#ffffff', border: '1px solid #c9a84c' },
-      iconTheme: { primary: '#c9a84c', secondary: '#0e1726' },
-    });
-  };
-
   const finalCtaLink =
     ctaLink ||
     (currentCategory === 'Women' ? '/women' : currentCategory === 'Men' ? '/men' : '/products');
@@ -254,9 +241,11 @@ const LuxuryWardrobe = ({
 
       {/* Header & Compartment Switcher */}
       <div className="wardrobe-header">
-        <div className="wardrobe-eyebrow">
-          <span>✦</span> {eyebrow} <span>✦</span>
-        </div>
+        {eyebrow && (
+          <div className="wardrobe-eyebrow">
+            <span>✦</span> {eyebrow} <span>✦</span>
+          </div>
+        )}
         <h2 className="wardrobe-title">
           {title} <em>{titleAccent}</em>
         </h2>
@@ -288,20 +277,20 @@ const LuxuryWardrobe = ({
           {/* Optional View Switcher */}
           <div className="wardrobe-view-switch">
             <button
-              className={`view-switch-btn ${viewMode === 'wardrobe' ? 'active' : ''}`}
-              onClick={() => setViewMode('wardrobe')}
-              title="Almari (Wardrobe) View"
-            >
-              <FiColumns size={13} />
-              <span>Almari View</span>
-            </button>
-            <button
               className={`view-switch-btn ${viewMode === 'grid' ? 'active' : ''}`}
               onClick={() => setViewMode('grid')}
               title="Grid View"
             >
               <FiGrid size={13} />
               <span>Grid View</span>
+            </button>
+            <button
+              className={`view-switch-btn ${viewMode === 'wardrobe' ? 'active' : ''}`}
+              onClick={() => setViewMode('wardrobe')}
+              title="Almari (Wardrobe) View"
+            >
+              <FiColumns size={13} />
+              <span>Almari View</span>
             </button>
           </div>
         </div>
@@ -310,11 +299,11 @@ const LuxuryWardrobe = ({
       {loading ? (
         <div className="loader-wrap"><div className="loader" /></div>
       ) : viewMode === 'grid' ? (
-        /* Classic Grid Mode fallback */
+        /* Clean 4-column Product Cards Grid */
         <div className="container" style={{ marginTop: 24 }}>
           <div className="products-grid">
-            {filteredProducts.map((product) => (
-              <ProductCard key={product._id} product={product} />
+            {filteredProducts.slice(0, 8).map((product, idx) => (
+              <ProductCard key={product._id} product={product} cardIndex={idx} />
             ))}
           </div>
         </div>
@@ -349,9 +338,7 @@ const LuxuryWardrobe = ({
               <div className="rail-wall-flange right">
                 <div className="rail-wall-flange-ring" />
               </div>
-              <div className="wardrobe-solid-pipe">
-                <div className="wardrobe-pipe-shine" />
-              </div>
+              <div className="wardrobe-solid-pipe" />
             </div>
 
             {/* Navigation Brass Arrows */}
@@ -384,203 +371,75 @@ const LuxuryWardrobe = ({
               >
                 {loopProducts.map((product, idx) => {
                   const swayVariant = `sway-var-${(idx % 5) + 1}`;
-                  const discountPercent =
-                    product.isSale && product.originalPrice
-                      ? Math.round(
-                          ((product.originalPrice - product.price) /
-                            product.originalPrice) *
-                            100
-                        )
-                      : product.discount || 0;
 
                   return (
                     <div
                       key={product._loopId || `${product._id}-${idx}`}
                       className={`wardrobe-item-hanger ${swayVariant}`}
                       onClick={(e) => handleDressClick(product, e)}
+                      title={product.name}
+                      role="button"
+                      tabIndex={0}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') handleDressClick(product, e);
+                      }}
                     >
-                      {/* Luxury Boutique Hanger - Hook physically loops over the rail pipe at top */}
-                      <div className="hanger-svg-box">
-                        <svg
-                          className="boutique-hanger-svg"
-                          viewBox="0 0 160 56"
+                      <svg
+                        className="almari-real-hook-svg"
+                        viewBox="0 0 22 26"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                        aria-hidden="true"
+                      >
+                        <defs>
+                          <linearGradient
+                            id={`almariSteelHook_${idx}`}
+                            x1="0%"
+                            y1="0%"
+                            x2="100%"
+                            y2="100%"
+                          >
+                            <stop offset="0%" stopColor="#f8fafc" />
+                            <stop offset="45%" stopColor="#cbd5e1" />
+                            <stop offset="80%" stopColor="#64748b" />
+                            <stop offset="100%" stopColor="#334155" />
+                          </linearGradient>
+                        </defs>
+                        {/* Top wire hook wrapping over top & front of pipe (back stem hidden behind pipe) */}
+                        <path
+                          d="M 7.5 4.2 C 7.5 1.4, 14.5 1.4, 14.5 5.2 L 14.5 10"
+                          stroke={`url(#almariSteelHook_${idx})`}
+                          strokeWidth="2.3"
+                          strokeLinecap="round"
                           fill="none"
-                          xmlns="http://www.w3.org/2000/svg"
-                        >
-                          <defs>
-                            <linearGradient
-                              id={`almariGoldHook_${idx}`}
-                              x1="0%"
-                              y1="0%"
-                              x2="100%"
-                              y2="100%"
-                            >
-                              <stop offset="0%" stopColor="#fff3b0" />
-                              <stop offset="35%" stopColor="#d4af37" />
-                              <stop offset="70%" stopColor="#aa8323" />
-                              <stop offset="100%" stopColor="#66490e" />
-                            </linearGradient>
-                            <linearGradient
-                              id={`almariWoodShoulder_${idx}`}
-                              x1="0%"
-                              y1="0%"
-                              x2="100%"
-                              y2="0%"
-                            >
-                              <stop offset="0%" stopColor="#241309" />
-                              <stop offset="25%" stopColor="#4a2a16" />
-                              <stop offset="50%" stopColor="#693b1d" />
-                              <stop offset="75%" stopColor="#4a2a16" />
-                              <stop offset="100%" stopColor="#241309" />
-                            </linearGradient>
-                          </defs>
-
-                          {/* Hook loops OVER the hanging pipe: apex at y=3, loop rests on y=10 */}
-                          <path
-                            d="M 80 25 L 80 12 C 80 4, 93 4, 93 11 C 93 15, 87 18, 84 15"
-                            stroke={`url(#almariGoldHook_${idx})`}
-                            strokeWidth="3"
-                            strokeLinecap="round"
-                            fill="none"
-                          />
-                          {/* Polished Hook Ball Tip */}
-                          <circle cx="89" cy="4" r="1.6" fill="#fff5cc" />
-
-                          {/* Brass Swivel Collar */}
-                          <rect
-                            x="77.5"
-                            y="23"
-                            width="5"
-                            height="5"
-                            rx="1.5"
-                            fill={`url(#almariGoldHook_${idx})`}
-                          />
-
-                          {/* Contoured Dark Walnut Wooden Shoulder Bar */}
-                          <path
-                            d="M 12 47 Q 80 26 148 47 C 146 50 142 50 138 48 Q 80 31 22 48 C 18 50 14 50 12 47 Z"
-                            fill={`url(#almariWoodShoulder_${idx})`}
-                          />
-
-                          {/* Polished Gold Shoulder End Caps */}
-                          <path
-                            d="M 12 47 Q 16 46 18 47.5 L 17 49.5 Q 14 48 12 47 Z"
-                            fill={`url(#almariGoldHook_${idx})`}
-                          />
-                          <path
-                            d="M 148 47 Q 144 46 142 47.5 L 143 49.5 Q 146 48 148 47 Z"
-                            fill={`url(#almariGoldHook_${idx})`}
-                          />
-
-                          {/* Gold Emblem Inset on Hanger */}
-                          <circle cx="80" cy="35" r="3.2" fill={`url(#almariGoldHook_${idx})`} />
-                          <circle cx="80" cy="35" r="1.6" fill="#1b1008" />
-
-                          {/* Bottom Trouser Cross-Bar */}
-                          <line
-                            x1="26"
-                            y1="46"
-                            x2="134"
-                            y2="46"
-                            stroke={`url(#almariGoldHook_${idx})`}
-                            strokeWidth="1.4"
-                            opacity="0.85"
-                          />
-
-                          {/* Dual Boutique Clips Holding the Garment */}
-                          <rect
-                            x="32"
-                            y="43"
-                            width="7.5"
-                            height="16"
-                            rx="2"
-                            fill={`url(#almariGoldHook_${idx})`}
-                          />
-                          <line
-                            x1="32"
-                            y1="49"
-                            x2="39.5"
-                            y2="49"
-                            stroke="#4a340b"
-                            strokeWidth="1"
-                          />
-
-                          <rect
-                            x="120.5"
-                            y="43"
-                            width="7.5"
-                            height="16"
-                            rx="2"
-                            fill={`url(#almariGoldHook_${idx})`}
-                          />
-                          <line
-                            x1="120.5"
-                            y1="49"
-                            x2="128"
-                            y2="49"
-                            stroke="#4a340b"
-                            strokeWidth="1"
-                          />
-                        </svg>
-                      </div>
-
-                      {/* Dress Garment Card */}
-                      <div className="hanger-dress-card">
-                        <div className="hanger-dress-media">
-                          <img
-                            src={getProductImage(product)}
-                            alt={product.name}
-                            className="hanger-dress-img"
-                            loading="lazy"
-                            draggable="false"
-                          />
-                          <div className="hanger-dress-gradient-scrim" />
-
-                          {/* Badges */}
-                          <span className="hanger-cat-pill">
-                            {product.category || 'Luxury'}
-                          </span>
-                          {discountPercent > 0 && (
-                            <span className="hanger-discount-pill">
-                              {discountPercent}% OFF
-                            </span>
-                          )}
-
-                          {/* Hover Action Buttons */}
-                          <div className="hanger-hover-actions">
-                            <button
-                              className="hanger-quick-btn"
-                              onClick={(e) => handleDressClick(product, e)}
-                            >
-                              <FiEye size={13} />
-                              <span>Full Details</span>
-                            </button>
-                            <button
-                              className="hanger-cart-icon-btn"
-                              onClick={(e) => handleAddToCart(product, e)}
-                              title="Add to Bag"
-                            >
-                              <FiShoppingBag size={14} />
-                            </button>
-                          </div>
-                        </div>
-
-                        {/* Garment Details */}
-                        <div className="hanger-dress-info">
-                          <div className="hanger-dress-name">{product.name}</div>
-                          <div className="hanger-price-row">
-                            <span className="hanger-curr-price">
-                              Rs. {product.price?.toLocaleString()}
-                            </span>
-                            {product.originalPrice &&
-                              product.originalPrice > product.price && (
-                                <span className="hanger-orig-price">
-                                  Rs. {product.originalPrice?.toLocaleString()}
-                                </span>
-                              )}
-                          </div>
-                        </div>
-                      </div>
+                        />
+                        {/* Lower wire stem exiting from behind bottom of pipe into wooden hanger */}
+                        <path
+                          d="M 11 13 L 11 22"
+                          stroke={`url(#almariSteelHook_${idx})`}
+                          strokeWidth="2.3"
+                          strokeLinecap="round"
+                          fill="none"
+                        />
+                        {/* Brass/steel collar anchored flush into wooden hanger apex */}
+                        <rect
+                          x="9"
+                          y="18.5"
+                          width="4"
+                          height="3.2"
+                          rx="1"
+                          fill="#64748b"
+                          stroke="#334155"
+                          strokeWidth="0.5"
+                        />
+                      </svg>
+                      <img
+                        src={ALMARI_HANGING_DRESS}
+                        alt={product.name}
+                        className="almari-hanging-dress-img"
+                        loading="lazy"
+                        draggable="false"
+                      />
                     </div>
                   );
                 })}

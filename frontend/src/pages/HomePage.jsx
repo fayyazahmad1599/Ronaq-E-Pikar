@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import API from '../api/axios';
-import HeroVideo from '../components/HeroVideo';
+import HeroCarousel from '../components/HeroCarousel';
 import LuxuryWardrobe from '../components/LuxuryWardrobe';
 
 const HomePage = () => {
   const [allProducts, setAllProducts] = useState([]);
-  const [activeCategory, setActiveCategory] = useState('Men');
+  const [activeCategory, setActiveCategory] = useState('All');
   const [loading, setLoading] = useState(true);
 
   const newArrivals = allProducts.filter((p) => p.isNewArrival);
@@ -26,41 +26,42 @@ const HomePage = () => {
 
   return (
     <div>
-      {/* ===== HERO VIDEO SHOWCASE ===== */}
-      <HeroVideo />
+      {/* ===== ROUNDED HERO CAROUSEL SHOWCASE ===== */}
+      <HeroCarousel />
 
-      {/* ===== OUR COLLECTION - ROYAL LUXURY WARDROBE (ALMARI) ===== */}
+      {/* ===== NEW ARRIVALS SHOWCASE ===== */}
       <LuxuryWardrobe
-        sectionId="our-collection"
-        title="Our"
-        titleAccent="Collection"
-        eyebrow="ROYAL BOUTIQUE ATTIRE"
-        subtitle="Experience our signature designer ensembles suspended in a royal walk-in wardrobe. Gently slide the rail or hover over any attire to inspect fine craft and cuts."
+        sectionId="new-arrivals"
+        title="New"
+        titleAccent="Arrivals"
+        eyebrow=""
+        subtitle="Shop the latest arrivals before they sell out"
         products={allProducts}
         activeCategory={activeCategory}
         onCategoryChange={setActiveCategory}
         categoryOptions={[
+          { label: "✨ All", value: 'All' },
           { label: "👔 Men's Wardrobe", value: 'Men' },
           { label: "👗 Women's Wardrobe", value: 'Women' },
         ]}
         loading={loading}
       />
 
-      {/* ===== NEW ARRIVALS - ROYAL LUXURY WARDROBE (ALMARI) ===== */}
+      {/* ===== MOST TRENDING SHOWCASE ===== */}
       {newArrivals.length > 0 && (
         <LuxuryWardrobe
-          sectionId="new-arrivals"
-          title="New"
-          titleAccent="Arrivals"
-          eyebrow="FRESH OFF THE ATELIER"
-          subtitle="The latest additions to our exclusive boutique collection. Handcrafted luxury fabrics with timeless cuts."
+          sectionId="most-trending"
+          title="MOST"
+          titleAccent="TRENDING"
+          eyebrow=""
+          subtitle="Discover the styles everyone is loving right now."
           products={newArrivals}
           categoryOptions={[
-            { label: '✨ All Arrivals', value: 'All' },
+            { label: "✨ All", value: 'All' },
             { label: "👔 Men's", value: 'Men' },
             { label: "👗 Women's", value: 'Women' },
           ]}
-          ctaText="Explore All New Arrivals"
+          ctaText="Explore Most Trending"
           ctaLink="/products?newArrival=true"
           loading={loading}
         />
