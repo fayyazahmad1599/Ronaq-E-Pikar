@@ -95,12 +95,12 @@ const ProfilePage = ({ initialTab = 'profile' }) => {
           {/* Sidebar */}
           <div className="profile-sidebar">
             <div className="profile-avatar">{userInfo?.name?.[0]?.toUpperCase()}</div>
-            <div style={{ fontFamily: 'Playfair Display', fontSize: '1.1rem', color: 'var(--navy)', fontWeight: 600 }}>{userInfo?.name}</div>
+            <div style={{ fontFamily: 'Playfair Display', fontSize: '1.1rem', color: 'var(--text-heading)', fontWeight: 600 }}>{userInfo?.name}</div>
             <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 4 }}>{userInfo?.email}</div>
             {userInfo?.isAdmin && (
               <span style={{ fontSize: 11, background: 'var(--navy)', color: '#ffffff', fontWeight: 700, padding: '2px 10px', borderRadius: 20, marginTop: 8, display: 'inline-block' }}>Admin</span>
             )}
-            <div className="profile-nav" style={{ marginTop: 24, borderTop: '1px solid #e2e8f0', paddingTop: 16 }}>
+            <div className="profile-nav" style={{ marginTop: 24, borderTop: '1px solid var(--border-subtle)', paddingTop: 16 }}>
               {navItems.map((item) => (
                 <button
                   key={item.id}
@@ -128,8 +128,8 @@ const ProfilePage = ({ initialTab = 'profile' }) => {
           <div>
             {/* Profile Tab */}
             {activeTab === 'profile' && (
-              <div style={{ background: '#ffffff', borderRadius: 16, padding: 32, border: '1px solid #e2e8f0', boxShadow: 'var(--shadow-sm)' }}>
-                <h2 style={{ fontFamily: 'Playfair Display', color: 'var(--navy)', marginBottom: 24 }}>Edit Profile</h2>
+              <div style={{ background: 'var(--bg-card)', borderRadius: 16, padding: 32, border: '1px solid var(--border-subtle)', boxShadow: 'var(--shadow-sm)' }}>
+                <h2 style={{ fontFamily: 'Playfair Display', color: 'var(--text-heading)', marginBottom: 24 }}>Edit Profile</h2>
                 <form onSubmit={handleUpdateProfile}>
                   <div className="form-row">
                     <div className="input-group">
@@ -145,8 +145,8 @@ const ProfilePage = ({ initialTab = 'profile' }) => {
                     <label>Email Address</label>
                     <input type="email" className="form-input" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
                   </div>
-                  <div style={{ height: 1, background: '#e2e8f0', margin: '24px 0' }} />
-                  <h3 style={{ fontFamily: 'Playfair Display', color: 'var(--navy)', marginBottom: 16, fontSize: '1.1rem' }}>Change Password</h3>
+                  <div style={{ height: 1, background: 'var(--border-subtle)', margin: '24px 0' }} />
+                  <h3 style={{ fontFamily: 'Playfair Display', color: 'var(--text-heading)', marginBottom: 16, fontSize: '1.1rem' }}>Change Password</h3>
                   <div className="form-row">
                     <div className="input-group">
                       <label>New Password</label>
@@ -179,20 +179,20 @@ const ProfilePage = ({ initialTab = 'profile' }) => {
                   <div style={{ display: 'grid', gap: 16 }}>
                     {orders.map((order) => (
                       <div key={order._id} style={{
-                        background: '#ffffff', border: '1px solid #e2e8f0', boxShadow: 'var(--shadow-sm)',
+                        background: 'var(--bg-card)', border: '1px solid var(--border-subtle)', boxShadow: 'var(--shadow-sm)',
                         borderRadius: 12, padding: 20,
                       }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 }}>
                           <div>
                             <div style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 4 }}>Order #{order._id.slice(-8).toUpperCase()}</div>
-                            <div style={{ fontSize: 14, color: 'var(--navy)', fontWeight: 600 }}>{new Date(order.createdAt).toLocaleDateString('en-PK', { day: 'numeric', month: 'short', year: 'numeric' })}</div>
+                            <div style={{ fontSize: 14, color: 'var(--text-heading)', fontWeight: 600 }}>{new Date(order.createdAt).toLocaleDateString('en-PK', { day: 'numeric', month: 'short', year: 'numeric' })}</div>
                           </div>
                           <span className={`order-status-badge ${statusClass[order.status]}`}>● {order.status}</span>
                         </div>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                           <div>
                             <div style={{ fontSize: 14, color: 'var(--text-muted)' }}>{order.orderItems.length} item(s) · {order.paymentMethod}</div>
-                            <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--navy)', marginTop: 4 }}>Rs. {order.totalPrice?.toLocaleString()}</div>
+                            <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--text-heading)', marginTop: 4 }}>Rs. {order.totalPrice?.toLocaleString()}</div>
                           </div>
                           <Link to={`/order/${order._id}`} className="btn btn-outline btn-sm">View Details</Link>
                         </div>

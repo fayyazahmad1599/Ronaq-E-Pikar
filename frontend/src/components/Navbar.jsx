@@ -6,7 +6,7 @@ import CartSidebar from './CartSidebar';
 import RpLogo from './RpLogo';
 import {
   FiShoppingBag, FiHeart, FiUser, FiSearch,
-  FiX, FiLogOut
+  FiX, FiLogOut, FiSun, FiMoon
 } from 'react-icons/fi';
 
 const NAV_LINKS = [
@@ -24,6 +24,21 @@ const Navbar = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
+  const [theme, setTheme] = useState(() => {
+    const attr = document.documentElement.getAttribute('data-theme');
+    return attr || localStorage.getItem('theme') || 'light';
+  });
+
+  const toggleTheme = () => {
+    const next = theme === 'dark' ? 'light' : 'dark';
+    setTheme(next);
+    document.documentElement.setAttribute('data-theme', next);
+    try {
+      localStorage.setItem('theme', next);
+    } catch {
+      // ignore storage errors
+    }
+  };
 
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -110,6 +125,17 @@ const Navbar = () => {
               </Link>
             )}
 
+            {/* Theme Toggle */}
+            <button
+              type="button"
+              className="nav-action-btn theme-toggle-btn"
+              onClick={toggleTheme}
+              title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+              aria-label={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+            >
+              {theme === 'dark' ? <FiSun /> : <FiMoon />}
+            </button>
+
             {/* Search */}
             <button className="nav-action-btn" onClick={() => setSearchOpen(!searchOpen)} title="Search">
               <FiSearch />
@@ -168,13 +194,7 @@ const Navbar = () => {
 
         {/* Search Bar */}
         {searchOpen && (
-          <div style={{
-            position: 'absolute', top: '100%', left: 0, right: 0,
-            background: 'rgba(255, 255, 255, 0.98)', backdropFilter: 'blur(12px)',
-            padding: '16px 24px', borderTop: '1px solid #e2e8f0',
-            borderBottom: '1px solid #e2e8f0',
-            boxShadow: '0 10px 30px rgba(15, 35, 66, 0.12)', zIndex: 100
-          }}>
+          <div className="nav-search-drawer">
             <form onSubmit={handleSearch} style={{ display: 'flex', gap: 12, maxWidth: 600, margin: '0 auto' }}>
               <input
                 type="text"
@@ -225,6 +245,15 @@ const Navbar = () => {
                 {link.label}
               </Link>
             ))}
+            <button
+              type="button"
+              className="mobile-menu-link"
+              style={{ width: '100%', textAlign: 'left', display: 'flex', alignItems: 'center', gap: 8 }}
+              onClick={toggleTheme}
+            >
+              {theme === 'dark' ? <FiSun size={16} /> : <FiMoon size={16} />}
+              <span>{theme === 'dark' ? 'Light Mode' : 'Dark Mode'}</span>
+            </button>
             {userInfo ? (
               <>
                 <Link to="/profile" className="mobile-menu-link" onClick={() => setMobileOpen(false)}>My Profile</Link>

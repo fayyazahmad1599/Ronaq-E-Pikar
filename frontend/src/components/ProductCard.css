@@ -314,3 +314,52 @@
     height: 28px;
   }
 }
+
+/* ==========================================================================
+   DARK MODE OVERRIDES
+   ========================================================================== */
+[data-theme="dark"] .zc-product-card {
+  background: #0d1d38;
+  border-color: rgba(147, 197, 253, 0.18);
+  color: #f8fafc;
+  box-shadow: 0 4px 16px rgba(2, 8, 23, 0.45);
+}
+
+[data-theme="dark"] .zc-product-card:hover {
+  border-color: #60a5fa;
+  box-shadow: 0 14px 32px rgba(2, 8, 23, 0.65);
+}
+
+/* Keep studio frame crisp light so white-bg photography blends naturally */
+[data-theme="dark"] .zc-img-box {
+  background: #eef2f7;
+}
+
+[data-theme="dark"] .zc-title,
+[data-theme="dark"] .zc-rating-val,
+[data-theme="dark"] .zc-price-current {
+  color: #f8fafc;
+}
+
+[data-theme="dark"] .zc-subtitle,
+[data-theme="dark"] .zc-swatch-more,
+[data-theme="dark"] .zc-price-original {
+  color: #94a3b8;
+}
+
+[data-theme="dark"] .zc-subtitle.is-low-stock {
+  color: #bfdbfe;
+}
+
+[data-theme="dark"] .zc-swatch-dot.is-selected {
+  outline-color: #93c5fd;
+}
+
+[data-theme="dark"] .zc-buy-btn {
+  background: #1d4ed8;
+  color: #ffffff;
+}
+
+[data-theme="dark"] .zc-buy-btn:hover {
+  background: #2563eb;
+}

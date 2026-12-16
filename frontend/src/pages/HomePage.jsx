@@ -40,9 +40,9 @@ const HomePage = () => {
         activeCategory={activeCategory}
         onCategoryChange={setActiveCategory}
         categoryOptions={[
-          { label: "✨ All", value: 'All' },
-          { label: "👔 Men's Wardrobe", value: 'Men' },
-          { label: "👗 Women's Wardrobe", value: 'Women' },
+          { label: "Collection", value: 'All' },
+          { label: "Men's Wardrobe", value: 'Men' },
+          { label: "Women's Wardrobe", value: 'Women' },
         ]}
         loading={loading}
       />
@@ -57,9 +57,9 @@ const HomePage = () => {
           subtitle="Discover the styles everyone is loving right now."
           products={newArrivals}
           categoryOptions={[
-            { label: "✨ All", value: 'All' },
-            { label: "👔 Men's", value: 'Men' },
-            { label: "👗 Women's", value: 'Women' },
+            { label: "Collection", value: 'All' },
+            { label: "Men's", value: 'Men' },
+            { label: "Women's", value: 'Women' },
           ]}
           ctaText="Explore Most Trending"
           ctaLink="/products?newArrival=true"

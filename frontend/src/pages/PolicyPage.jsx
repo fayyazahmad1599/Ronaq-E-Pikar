@@ -109,23 +109,23 @@ const PolicyPage = ({ type }) => {
         <div className="container" style={{ maxWidth: 860 }}>
           {content.sections.map((sec) => (
             <div key={sec.heading} style={{
-              background: '#ffffff',
-              border: '1px solid #e2e8f0',
+              background: 'var(--bg-card)',
+              border: '1px solid var(--border-subtle)',
               boxShadow: 'var(--shadow-sm)',
               borderRadius: 16,
               padding: 28,
               marginBottom: 24,
             }}>
-              <h2 style={{ fontFamily: 'Playfair Display', color: 'var(--navy)', fontSize: '1.4rem', marginBottom: 18 }}>
+              <h2 style={{ fontFamily: 'Playfair Display', color: 'var(--text-heading)', fontSize: '1.4rem', marginBottom: 18 }}>
                 {sec.heading}
               </h2>
               <div style={{ display: 'grid', gap: 14 }}>
                 {sec.rows.map(([label, desc]) => (
                   <div key={label} style={{
                     display: 'flex', flexDirection: 'column', gap: 4,
-                    paddingBottom: 12, borderBottom: '1px solid #eef2f6',
+                    paddingBottom: 12, borderBottom: '1px solid var(--border-light)',
                   }}>
-                    <strong style={{ color: 'var(--navy)', fontSize: 15 }}>{label}</strong>
+                    <strong style={{ color: 'var(--text-heading)', fontSize: 15 }}>{label}</strong>
                     <span style={{ color: 'var(--text-muted)', fontSize: 14 }}>{desc}</span>
                   </div>
                 ))}

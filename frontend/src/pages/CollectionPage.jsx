@@ -7,7 +7,7 @@ const MEN_IMG = 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=
 const WOMEN_IMG = 'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=1200&q=80';
 
 const CollectionPage = ({ category }) => {
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const currentCategory = category || searchParams.get('category') || 'All';
   const isMen = currentCategory === 'Men';
   const isWomen = currentCategory === 'Women';
@@ -16,12 +16,9 @@ const CollectionPage = ({ category }) => {
 
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [count, setCount] = useState(0);
-  const [pages, setPages] = useState(1);
 
   const [selectedSubCat, setSelectedSubCat] = useState(searchParams.get('subCategory') || '');
   const [sort, setSort] = useState('newest');
-  const pageNum = Number(searchParams.get('page')) || 1;
 
   const subCategories = isMen
     ? ['Kurta', 'Shalwar Kameez', 'Waistcoat', 'Suit', 'Casual Wear']
@@ -47,19 +44,17 @@ const CollectionPage = ({ category }) => {
         ...(searchParams.get('featured') && { featured: 'true' }),
         ...(searchParams.get('sale') && { sale: 'true' }),
         ...(sortMap[sort] && { sort: sortMap[sort] }),
-        pageSize: 40,
-        pageNumber: pageNum,
+        pageSize: 10,
+        pageNumber: 1,
       });
       const { data } = await API.get(`/products?${params}`);
       setProducts(data.products || []);
-      setCount(data.count || 0);
-      setPages(data.pages || 1);
     } catch (err) {
       console.error(err);
     } finally {
       setLoading(false);
     }
-  }, [currentCategory, isLuxury, isWedding, searchParams, pageNum, sort, selectedSubCat]);
+  }, [currentCategory, isLuxury, isWedding, searchParams, sort, selectedSubCat]);
 
   useEffect(() => {
     fetchProducts();
@@ -113,14 +108,14 @@ const CollectionPage = ({ category }) => {
           {/* Filter & Sort Bar */}
           <div style={{
             display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center',
-            gap: 12, marginBottom: 24, paddingBottom: 16, borderBottom: '1px solid #e2e8f0',
+            gap: 12, marginBottom: 24, paddingBottom: 16, borderBottom: '1px solid var(--border-subtle)',
           }}>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
               <button
                 className={`btn btn-sm ${!selectedSubCat ? 'btn-primary' : 'btn-outline'}`}
                 onClick={() => setSelectedSubCat('')}
               >
-                All ({count})
+                All ({products.length})
               </button>
               {subCategories.map((sub) => (
                 <button
@@ -160,21 +155,6 @@ const CollectionPage = ({ category }) => {
             <div className="collection-products-grid">
               {products.map((product, idx) => (
                 <ProductCard key={product._id} product={product} cardIndex={idx} />
-              ))}
-            </div>
-          )}
-
-          {/* Pagination */}
-          {pages > 1 && (
-            <div className="pagination">
-              {Array.from({ length: pages }, (_, i) => i + 1).map((p) => (
-                <button
-                  key={p}
-                  className={`page-btn ${p === pageNum ? 'active' : ''}`}
-                  onClick={() => setSearchParams({ page: p })}
-                >
-                  {p}
-                </button>
               ))}
             </div>
           )}

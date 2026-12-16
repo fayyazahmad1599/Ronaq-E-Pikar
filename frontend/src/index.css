@@ -19,6 +19,14 @@
   --text-light: #7c8aa0;
   --border: #e2e8f0;
   --border-light: #eef2f6;
+  --bg-page: #ffffff;
+  --bg-card: #ffffff;
+  --bg-surface: #f8fafc;
+  --bg-surface-hover: #f1f5f9;
+  --bg-subtle: #eef2f7;
+  --text-heading: #0f2342;
+  --border-subtle: #e2e8f0;
+  --border-strong: #cbd5e1;
   --shadow-sm: 0 2px 8px rgba(15, 35, 66, 0.06);
   --shadow-md: 0 8px 24px rgba(15, 35, 66, 0.1);
   --shadow-lg: 0 16px 40px rgba(15, 35, 66, 0.14);
@@ -618,6 +626,20 @@ select.form-input option {
 .nav-action-btn:hover {
   background: #eef2f7;
   color: var(--navy-light);
+}
+
+.nav-search-drawer {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: rgba(255, 255, 255, 0.98);
+  backdrop-filter: blur(12px);
+  padding: 16px 24px;
+  border-top: 1px solid #e2e8f0;
+  border-bottom: 1px solid #e2e8f0;
+  box-shadow: 0 10px 30px rgba(15, 35, 66, 0.12);
+  z-index: 100;
 }
 
 .cart-badge {
@@ -3756,4 +3778,416 @@ select.form-input option {
     padding: 14px 24px;
     font-size: 13px;
   }
+}
+
+/* ========================================================
+   7. DARK MODE THEME (NAVY + CRISP WHITE / ICE BLUE)
+   ======================================================== */
+[data-theme="dark"] {
+  --bg-page: #071224;
+  --bg-card: #0d1d38;
+  --bg-surface: #0b182e;
+  --bg-surface-hover: #142a4f;
+  --bg-subtle: #112547;
+  --text-heading: #f8fafc;
+  --text-dark: #e2e8f0;
+  --text-muted: #94a3b8;
+  --text-light: #64748b;
+  --border: rgba(147, 197, 253, 0.18);
+  --border-light: rgba(147, 197, 253, 0.12);
+  --border-subtle: rgba(147, 197, 253, 0.2);
+  --border-strong: rgba(147, 197, 253, 0.34);
+  --shadow-sm: 0 2px 10px rgba(2, 8, 23, 0.4);
+  --shadow-md: 0 8px 24px rgba(2, 8, 23, 0.5);
+  --shadow-lg: 0 16px 40px rgba(2, 8, 23, 0.6);
+  --shadow-xl: 0 24px 60px rgba(2, 8, 23, 0.7);
+}
+
+[data-theme="dark"] body {
+  background-color: var(--bg-page);
+  color: var(--text-dark);
+}
+
+[data-theme="dark"] ::-webkit-scrollbar-track {
+  background: #071224;
+}
+
+[data-theme="dark"] ::-webkit-scrollbar-thumb {
+  background: #1e3a6b;
+}
+
+[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
+  background: #3b82f6;
+}
+
+[data-theme="dark"] h1,
+[data-theme="dark"] h2,
+[data-theme="dark"] h3,
+[data-theme="dark"] h4,
+[data-theme="dark"] .section-header h2,
+[data-theme="dark"] .about-content h2,
+[data-theme="dark"] .about-feature-title,
+[data-theme="dark"] .testimonial-name,
+[data-theme="dark"] .admin-title,
+[data-theme="dark"] .stat-card-value,
+[data-theme="dark"] .checkout-section-title,
+[data-theme="dark"] .order-summary-title,
+[data-theme="dark"] .order-summary-total,
+[data-theme="dark"] .auth-form-box h2 {
+  color: #f8fafc;
+}
+
+[data-theme="dark"] .section-header .label,
+[data-theme="dark"] .about-content .label {
+  color: #93c5fd;
+}
+
+[data-theme="dark"] .btn-primary,
+[data-theme="dark"] .btn-gold {
+  background: #1d4ed8;
+  border-color: #2563eb;
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(29, 78, 216, 0.35);
+}
+
+[data-theme="dark"] .btn-primary:hover,
+[data-theme="dark"] .btn-gold:hover {
+  background: #2563eb;
+  border-color: #3b82f6;
+}
+
+[data-theme="dark"] .btn-outline,
+[data-theme="dark"] .btn-outline-gold {
+  background: transparent;
+  color: #bfdbfe;
+  border-color: rgba(147, 197, 253, 0.45);
+}
+
+[data-theme="dark"] .btn-outline:hover,
+[data-theme="dark"] .btn-outline-gold:hover {
+  background: #1d4ed8;
+  color: #ffffff;
+  border-color: #2563eb;
+}
+
+[data-theme="dark"] .btn-white {
+  background: #0d1d38;
+  color: #f8fafc;
+  border-color: var(--border-subtle);
+}
+
+[data-theme="dark"] .btn-white:hover {
+  background: #142a4f;
+}
+
+[data-theme="dark"] .input-group label {
+  color: #cbd5e1;
+}
+
+[data-theme="dark"] .form-input,
+[data-theme="dark"] select.form-input,
+[data-theme="dark"] select.sort-select {
+  background: #0b182e;
+  border-color: rgba(147, 197, 253, 0.28);
+  color: #f8fafc;
+}
+
+[data-theme="dark"] .form-input:focus {
+  border-color: #60a5fa;
+  background-color: #0d1d38 !important;
+  color: #f8fafc !important;
+  box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.22);
+}
+
+[data-theme="dark"] select.form-input option {
+  background: #0d1d38;
+  color: #f8fafc;
+}
+
+[data-theme="dark"] input,
+[data-theme="dark"] textarea,
+[data-theme="dark"] select {
+  color-scheme: dark;
+}
+
+[data-theme="dark"] input:-webkit-autofill,
+[data-theme="dark"] input:-webkit-autofill:hover,
+[data-theme="dark"] input:-webkit-autofill:focus,
+[data-theme="dark"] textarea:-webkit-autofill,
+[data-theme="dark"] select:-webkit-autofill {
+  -webkit-text-fill-color: #f8fafc !important;
+  -webkit-box-shadow: 0 0 0px 1000px #0b182e inset !important;
+  box-shadow: 0 0 0px 1000px #0b182e inset !important;
+  background-color: #0b182e !important;
+  color: #f8fafc !important;
+  caret-color: #f8fafc !important;
+}
+
+/* Navbar & Search Drawer */
+[data-theme="dark"] .navbar {
+  background: rgba(9, 23, 46, 0.92);
+  border-bottom-color: rgba(147, 197, 253, 0.16);
+  box-shadow: 0 4px 20px rgba(2, 8, 23, 0.45);
+}
+
+[data-theme="dark"] .navbar.scrolled {
+  background: rgba(7, 18, 36, 0.97);
+  border-bottom-color: rgba(147, 197, 253, 0.24);
+}
+
+[data-theme="dark"] .logo-icon {
+  border-color: rgba(147, 197, 253, 0.35);
+}
+
+[data-theme="dark"] .logo-name {
+  color: #ffffff;
+}
+
+[data-theme="dark"] .logo-sub {
+  color: #93c5fd;
+}
+
+[data-theme="dark"] .nav-link {
+  color: #cbd5e1;
+}
+
+[data-theme="dark"] .nav-link:hover {
+  color: #ffffff;
+}
+
+[data-theme="dark"] .nav-link.active {
+  color: #60a5fa;
+}
+
+[data-theme="dark"] .nav-link::after {
+  background: #60a5fa;
+}
+
+[data-theme="dark"] .nav-action-btn {
+  color: #e2e8f0;
+}
+
+[data-theme="dark"] .nav-action-btn:hover {
+  background: #142a4f;
+  color: #ffffff;
+}
+
+[data-theme="dark"] .cart-badge {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+[data-theme="dark"] .nav-dropdown {
+  background: #0d1d38;
+  border-color: rgba(147, 197, 253, 0.22);
+  box-shadow: 0 16px 36px rgba(2, 8, 23, 0.65);
+}
+
+[data-theme="dark"] .nav-dropdown a {
+  color: #e2e8f0;
+}
+
+[data-theme="dark"] .nav-dropdown a:hover {
+  background: #142a4f;
+  color: #ffffff;
+}
+
+[data-theme="dark"] .nav-search-drawer {
+  background: rgba(9, 23, 46, 0.97);
+  border-color: rgba(147, 197, 253, 0.2);
+}
+
+[data-theme="dark"] .hamburger span {
+  background: #f8fafc;
+}
+
+[data-theme="dark"] .mobile-menu-panel {
+  background: #071224;
+  color: #f8fafc;
+}
+
+[data-theme="dark"] .mobile-menu-link {
+  color: #e2e8f0;
+  border-bottom-color: rgba(147, 197, 253, 0.14);
+}
+
+[data-theme="dark"] .mobile-menu-link:hover,
+[data-theme="dark"] .mobile-menu-link.active {
+  color: #93c5fd;
+  background: #0d1d38;
+  border-left-color: #60a5fa;
+}
+
+/* Cart Sidebar */
+[data-theme="dark"] .cart-sidebar {
+  background: #09172e;
+  border-left-color: rgba(147, 197, 253, 0.18);
+  color: #f8fafc;
+}
+
+[data-theme="dark"] .cart-header {
+  border-bottom-color: rgba(147, 197, 253, 0.16);
+}
+
+[data-theme="dark"] .cart-header h2,
+[data-theme="dark"] .cart-item-name,
+[data-theme="dark"] .cart-item-price,
+[data-theme="dark"] .qty-value {
+  color: #f8fafc;
+}
+
+[data-theme="dark"] .cart-item {
+  border-bottom-color: rgba(147, 197, 253, 0.12);
+}
+
+[data-theme="dark"] .cart-close:hover {
+  background: #142a4f;
+  color: #ffffff;
+}
+
+[data-theme="dark"] .qty-btn {
+  background: #0d1d38;
+  border-color: rgba(147, 197, 253, 0.28);
+  color: #f8fafc;
+}
+
+[data-theme="dark"] .qty-btn:hover {
+  background: #1d4ed8;
+  border-color: #2563eb;
+}
+
+[data-theme="dark"] .cart-footer {
+  background: #071224;
+  border-top-color: rgba(147, 197, 253, 0.16);
+}
+
+/* Cards, Checkout, Auth, Profile, Admin, Pagination */
+[data-theme="dark"] .checkout-form-section,
+[data-theme="dark"] .order-summary-box,
+[data-theme="dark"] .profile-sidebar,
+[data-theme="dark"] .stat-card,
+[data-theme="dark"] .data-table,
+[data-theme="dark"] .testimonial-card,
+[data-theme="dark"] .payment-option {
+  background: #0d1d38;
+  border-color: rgba(147, 197, 253, 0.18);
+  color: #e2e8f0;
+}
+
+[data-theme="dark"] .checkout-section-title,
+[data-theme="dark"] .order-summary-title,
+[data-theme="dark"] .order-product-item {
+  border-bottom-color: rgba(147, 197, 253, 0.15);
+}
+
+[data-theme="dark"] .checkout-section-title .step-num {
+  background: #1d4ed8;
+}
+
+[data-theme="dark"] .payment-option.selected {
+  background: #142a4f;
+  border-color: #60a5fa;
+}
+
+[data-theme="dark"] .payment-option-label,
+[data-theme="dark"] .payment-option-icon {
+  color: #f8fafc;
+}
+
+[data-theme="dark"] .order-summary-total {
+  border-top-color: rgba(147, 197, 253, 0.35);
+}
+
+[data-theme="dark"] .auth-page,
+[data-theme="dark"] .auth-form-section {
+  background: #071224;
+  border-left-color: rgba(147, 197, 253, 0.15);
+}
+
+[data-theme="dark"] .auth-divider::before {
+  background: rgba(147, 197, 253, 0.2);
+}
+
+[data-theme="dark"] .auth-divider span {
+  background: #071224;
+}
+
+[data-theme="dark"] .auth-switch a {
+  color: #93c5fd;
+}
+
+[data-theme="dark"] .profile-avatar {
+  background: #1d4ed8;
+  border-color: #60a5fa;
+}
+
+[data-theme="dark"] .profile-nav-link {
+  color: #cbd5e1;
+}
+
+[data-theme="dark"] .profile-nav-link:hover,
+[data-theme="dark"] .profile-nav-link.active {
+  background: #142a4f;
+  color: #ffffff;
+}
+
+[data-theme="dark"] .admin-content {
+  background: #071224;
+  color: #f8fafc;
+}
+
+[data-theme="dark"] .stat-card {
+  border-top-color: #3b82f6;
+}
+
+[data-theme="dark"] .stat-card-icon-badge {
+  background: #142a4f;
+  color: #93c5fd;
+}
+
+[data-theme="dark"] .stat-card:hover .stat-card-icon-badge {
+  background: #1d4ed8;
+  color: #ffffff;
+}
+
+[data-theme="dark"] .data-table th {
+  background: #112547;
+  color: #bfdbfe;
+  border-bottom-color: rgba(147, 197, 253, 0.18);
+}
+
+[data-theme="dark"] .data-table td {
+  color: #e2e8f0;
+  border-bottom-color: rgba(147, 197, 253, 0.1);
+}
+
+[data-theme="dark"] .data-table tr:hover td {
+  background: #112547;
+}
+
+[data-theme="dark"] .page-btn {
+  background: #0d1d38;
+  border-color: rgba(147, 197, 253, 0.28);
+  color: #e2e8f0;
+}
+
+[data-theme="dark"] .page-btn.active,
+[data-theme="dark"] .page-btn:hover {
+  background: #1d4ed8;
+  border-color: #2563eb;
+  color: #ffffff;
+}
+
+[data-theme="dark"] .breadcrumb-section {
+  background: #0b182e;
+  border-bottom-color: rgba(147, 197, 253, 0.15);
+}
+
+[data-theme="dark"] .breadcrumb a:hover {
+  color: #ffffff;
+}
+
+[data-theme="dark"] .about-feature {
+  background: #0d1d38;
+  border-color: rgba(147, 197, 253, 0.18);
 }

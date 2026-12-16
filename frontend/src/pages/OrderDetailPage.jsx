@@ -164,10 +164,10 @@ const OrderDetailPage = () => {
         {/* Top bar */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 16, marginBottom: 28 }}>
           <div>
-            <Link to="/orders" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: 'var(--navy)', fontSize: 14, marginBottom: 8, fontWeight: 600 }}>
+            <Link to="/orders" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: 'var(--text-heading)', fontSize: 14, marginBottom: 8, fontWeight: 600 }}>
               <FiArrowLeft /> Back to My Orders
             </Link>
-            <h1 style={{ fontFamily: 'Playfair Display', color: 'var(--navy)', fontSize: 'clamp(1.6rem, 3vw, 2.2rem)' }}>
+            <h1 style={{ fontFamily: 'Playfair Display', color: 'var(--text-heading)', fontSize: 'clamp(1.6rem, 3vw, 2.2rem)' }}>
               Order #{order._id.slice(-8).toUpperCase()}
             </h1>
             <p style={{ color: 'var(--text-muted)', fontSize: 13.5, marginTop: 4 }}>
@@ -184,17 +184,17 @@ const OrderDetailPage = () => {
 
         {/* Status Banner */}
         <div style={{
-          background: '#ffffff',
-          border: '1px solid #e2e8f0',
+          background: 'var(--bg-card)',
+          border: '1px solid var(--border-subtle)',
           boxShadow: 'var(--shadow-sm)',
           borderRadius: 16,
           padding: 24,
           marginBottom: 28,
         }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 20 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: 'var(--navy)', fontWeight: 600 }}>
-              <FiCheckCircle color="var(--navy)" size={20} />
-              <span>Order Confirmed — Status: <strong style={{ color: 'var(--navy)' }}>{order.status}</strong></span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: 'var(--text-heading)', fontWeight: 600 }}>
+              <FiCheckCircle color="currentColor" size={20} />
+              <span>Order Confirmed — Status: <strong style={{ color: 'var(--text-heading)' }}>{order.status}</strong></span>
             </div>
             <span style={{
               padding: '4px 12px',
@@ -280,8 +280,8 @@ const OrderDetailPage = () => {
 
               {/* Action for unpaid EasyPaisa / JazzCash without TID */}
               {!order.isPaid && walletInfo && !order.paymentResult?.transactionId && (
-                <form onSubmit={handleWalletSubmit} style={{ marginTop: 16, padding: 16, borderRadius: 10, background: '#f8fafc', border: '1px solid #cbd5e1' }}>
-                  <div style={{ fontSize: 13, color: 'var(--navy)', marginBottom: 8, fontWeight: 600 }}>
+                <form onSubmit={handleWalletSubmit} style={{ marginTop: 16, padding: 16, borderRadius: 10, background: 'var(--bg-surface)', border: '1px solid var(--border-strong)' }}>
+                  <div style={{ fontSize: 13, color: 'var(--text-heading)', marginBottom: 8, fontWeight: 600 }}>
                     Send Rs. {order.totalPrice?.toLocaleString()} to {order.paymentMethod}: {walletInfo.number} ({walletInfo.title})
                   </div>
                   <div className="form-row">

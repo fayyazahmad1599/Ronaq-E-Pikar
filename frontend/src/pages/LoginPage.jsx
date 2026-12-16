@@ -132,10 +132,10 @@ const LoginPage = () => {
 
           {/* Demo Credentials */}
           <div style={{
-            marginTop: 24, background: '#f8fafc', padding: 16,
-            borderRadius: 8, border: '1px solid #e2e8f0',
+            marginTop: 24, background: 'var(--bg-surface)', padding: 16,
+            borderRadius: 8, border: '1px solid var(--border-subtle)',
           }}>
-            <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--navy)', marginBottom: 8 }}>Demo Credentials:</div>
+            <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-heading)', marginBottom: 8 }}>Demo Credentials:</div>
             <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
               <div>Admin: <code>admin@ronaqepikar.com</code> / <code>admin123</code></div>
               <div style={{ marginTop: 4 }}>User: <code>ali@example.com</code> / <code>test123</code></div>

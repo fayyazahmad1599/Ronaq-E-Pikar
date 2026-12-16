@@ -108,14 +108,22 @@ export const resolveImageUrl = (url) => {
 };
 
 export const WOMEN_CARD_VARIANTS = [
-  '/images/women-dress-0.jpg',
   '/images/women-dress-1.jpg',
+  '/images/women-dress-0.jpg',
+  '/images/women-bridal-0.jpg',
+  '/images/women-bridal-emerald.jpg',
   '/images/women-dress-2.jpg',
   '/images/women-dress-3.jpg',
+  '/images/women-bridal-sapphire.jpg',
+  '/images/women-bridal-plum.jpg',
   '/images/women-dress-4.jpg',
   '/images/women-dress-5.jpg',
+  '/images/women-bridal-rose.jpg',
+  '/images/women-bridal-0.jpg',
   '/images/women-dress-6.jpg',
   '/images/women-dress-7.jpg',
+  '/images/women-bridal-emerald.jpg',
+  '/images/women-bridal-sapphire.jpg',
 ];
 
 export const MEN_CARD_VARIANTS = [

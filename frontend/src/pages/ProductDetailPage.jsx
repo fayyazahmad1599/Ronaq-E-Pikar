@@ -111,7 +111,7 @@ const ProductDetailPage = () => {
       ? Number(variantParam)
       : location.state?.cardIndex;
   const almariImg = variantParam === null ? location.state?.almariImage : null;
-  const isAlmariCutout = almariImg === '/images/almari-bridal-dress-v2.png';
+  const isAlmariCutout = Boolean(almariImg && almariImg.startsWith('/images/almari-'));
   const useStudioVariant = (!almariImg && (isWomensProduct(product) || isMensProduct(product))) || isAlmariCutout;
 
   const images = isAlmariCutout
