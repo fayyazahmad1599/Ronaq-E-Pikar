@@ -8,7 +8,6 @@ import {
   FiColumns,
 } from 'react-icons/fi';
 import ProductCard from './ProductCard';
-import { isMensProduct } from '../utils/imageHelper';
 import { getProductPricing } from '../utils/priceHelper';
 import './LuxuryWardrobe.css';
 
@@ -25,19 +24,6 @@ const WOMEN_ALMARI_DRESSES = [
   '/images/almari-women-black.png',
 ];
 
-const MEN_ALMARI_DRESSES = [
-  '/images/almari-men-waistcoat.png',
-  '/images/almari-men-maroon.png',
-  '/images/almari-men-emerald.png',
-  '/images/almari-men-camel.png',
-  '/images/almari-men-black.png',
-  '/images/almari-men-slate.png',
-  '/images/almari-men-plum.png',
-  '/images/almari-men-olive.png',
-  '/images/almari-men-teal.png',
-  '/images/almari-men-brown.png',
-];
-
 const LuxuryWardrobe = ({
   sectionId = 'wardrobe',
   title = 'Our',
@@ -49,8 +35,7 @@ const LuxuryWardrobe = ({
   onCategoryChange,
   showCategoryTabs = true,
   categoryOptions = [
-    { label: "Men's Wardrobe", value: 'Men' },
-    { label: "Women's Wardrobe", value: 'Women' },
+    { label: 'New Arrival Collection', value: 'All' },
   ],
   loading = false,
   ctaText,
@@ -84,50 +69,45 @@ const LuxuryWardrobe = ({
     }
   };
 
-  // Filter products by selected category (interleave Men & Women when 'All' is selected)
-  const filteredProducts = useMemo(() => {
+  // Filter products strictly to female/women's collections and selected tab
+  const womenOnlyProducts = useMemo(() => {
     if (!products || products.length === 0) return [];
-    if (!currentCategory || currentCategory === 'All') {
-      const men = products.filter((p) => p.category?.toLowerCase() === 'men');
-      const women = products.filter((p) => p.category?.toLowerCase() === 'women');
-      const others = products.filter(
-        (p) => !['men', 'women'].includes(p.category?.toLowerCase() || '')
-      );
-      const mixed = [];
-      const maxLen = Math.max(men.length, women.length);
-      for (let i = 0; i < maxLen; i += 1) {
-        if (i < men.length) mixed.push(men[i]);
-        if (i < women.length) mixed.push(women[i]);
-      }
-      return [...mixed, ...others];
+    return products.filter((p) => p.category?.toLowerCase() !== 'men');
+  }, [products]);
+
+  const matchCategoryOrSub = useCallback((product, targetValue) => {
+    if (!targetValue || targetValue === 'All' || targetValue.toLowerCase() === 'women') {
+      return true;
     }
-    return products.filter(
-      (p) => p.category?.toLowerCase() === currentCategory.toLowerCase()
-    );
-  }, [products, currentCategory]);
+    const targets = targetValue
+      .split(',')
+      .map((s) => s.trim().toLowerCase())
+      .filter(Boolean);
+    const cat = (product.category || '').toLowerCase();
+    const sub = (product.subCategory || '').toLowerCase();
+    return targets.includes(cat) || targets.includes(sub);
+  }, []);
+
+  const filteredProducts = useMemo(() => {
+    if (womenOnlyProducts.length === 0) return [];
+    return womenOnlyProducts.filter((p) => matchCategoryOrSub(p, currentCategory));
+  }, [womenOnlyProducts, currentCategory, matchCategoryOrSub]);
 
   // Keep a clean, uncrowded rack (~10 dresses per loop set)
   const baseList = useMemo(() => {
-    const source = filteredProducts.length > 0 ? filteredProducts : products;
+    const source = filteredProducts.length > 0 ? filteredProducts : womenOnlyProducts;
     if (!source || source.length === 0) return [];
     const trimmedSource = source.length > 10 ? source.slice(0, 10) : source;
     let list = [...trimmedSource];
     while (list.length < 10) {
       list = [...list, ...trimmedSource];
     }
-    let menCounter = 0;
-    let womenCounter = 0;
-    return list.map((item) => {
-      if (isMensProduct(item)) {
-        const img = MEN_ALMARI_DRESSES[menCounter % MEN_ALMARI_DRESSES.length];
-        menCounter += 1;
-        return { ...item, _almariImg: img, _toneVariant: 'almari-tone-0' };
-      }
-      const img = WOMEN_ALMARI_DRESSES[womenCounter % WOMEN_ALMARI_DRESSES.length];
-      womenCounter += 1;
-      return { ...item, _almariImg: img, _toneVariant: 'almari-tone-0' };
-    });
-  }, [filteredProducts, products]);
+    return list.map((item, idx) => ({
+      ...item,
+      _almariImg: WOMEN_ALMARI_DRESSES[idx % WOMEN_ALMARI_DRESSES.length],
+      _toneVariant: 'almari-tone-0',
+    }));
+  }, [filteredProducts, womenOnlyProducts]);
 
   // Triplicate the list for a truly seamless infinite loop [Set 1, Set 2 (Center), Set 3]
   const loopProducts = useMemo(() => {
@@ -284,16 +264,8 @@ const LuxuryWardrobe = ({
     }
   };
 
-  const finalCtaLink =
-    ctaLink ||
-    (currentCategory === 'Women' ? '/women' : currentCategory === 'Men' ? '/men' : '/products');
-  const finalCtaText =
-    ctaText ||
-    (currentCategory === 'Women'
-      ? "Explore Complete Women's Wardrobe"
-      : currentCategory === 'Men'
-      ? "Explore Complete Men's Wardrobe"
-      : 'Explore Entire Collection');
+  const finalCtaLink = ctaLink || '/women';
+  const finalCtaText = ctaText || "Explore Complete Women's Wardrobe";
 
   return (
     <section className="luxury-wardrobe-section" id={sectionId}>
@@ -315,12 +287,9 @@ const LuxuryWardrobe = ({
         <div className="wardrobe-tabs-bar">
           {showCategoryTabs &&
             categoryOptions.map((opt) => {
-              const count =
-                opt.value === 'All'
-                  ? products.length
-                  : products.filter(
-                      (p) => p.category?.toLowerCase() === opt.value.toLowerCase()
-                    ).length;
+              const count = womenOnlyProducts.filter((p) =>
+                matchCategoryOrSub(p, opt.value)
+              ).length;
 
               return (
                 <button

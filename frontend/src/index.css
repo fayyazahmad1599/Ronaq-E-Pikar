@@ -1304,7 +1304,7 @@ select.form-input option {
 /* ===== COLLECTION HEADER ===== */
 .collection-header {
   position: relative;
-  height: 420px;
+  height: 260px;
   display: flex;
   align-items: flex-end;
   overflow: hidden;
@@ -1327,7 +1327,7 @@ select.form-input option {
 .collection-header-content {
   position: relative;
   z-index: 2;
-  padding: 48px;
+  padding: 32px 48px;
   color: var(--white);
 }
 
@@ -1337,15 +1337,15 @@ select.form-input option {
   letter-spacing: 4px;
   text-transform: uppercase;
   color: #bfdbfe;
-  margin-bottom: 12px;
+  margin-bottom: 8px;
 }
 
 .collection-header-content h1 {
   font-family: 'Playfair Display', serif;
-  font-size: 3.5rem;
+  font-size: 2.75rem;
   color: #ffffff;
   line-height: 1.1;
-  margin-bottom: 16px;
+  margin-bottom: 10px;
 }
 
 .collection-header-content p {
@@ -3752,7 +3752,7 @@ select.form-input option {
   }
 
   .collection-header {
-    height: 260px;
+    height: 200px;
   }
 
   .collection-header-content {

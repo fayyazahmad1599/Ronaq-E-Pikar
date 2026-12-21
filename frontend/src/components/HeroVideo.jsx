@@ -82,8 +82,8 @@ const HeroVideo = () => {
             <span>Women's Collection</span>
             <FiArrowRight />
           </Link>
-          <Link to="/men" className="hero-btn hero-btn-secondary">
-            <span>Men's Collection</span>
+          <Link to="/luxury" className="hero-btn hero-btn-secondary">
+            <span>Luxury Collection</span>
             <FiArrowRight />
           </Link>
         </div>

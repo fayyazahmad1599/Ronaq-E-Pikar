@@ -12,7 +12,7 @@ const AboutPage = () => (
     {/* Header */}
     <div style={{
       background: 'linear-gradient(135deg, var(--navy-dark), var(--navy))',
-      padding: '100px 0 60px', textAlign: 'center', color: 'white',
+      padding: '68px 0 44px', textAlign: 'center', color: 'white',
     }}>
       <div className="container">
         <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: 4, color: '#bfdbfe', marginBottom: 12, textTransform: 'uppercase' }}>About Ronaq-e-Pikar</div>
@@ -42,14 +42,14 @@ const AboutPage = () => (
           <div className="about-content">
             <div className="label">Our Story</div>
             <h2>A Passion for Tradition,<br /><em style={{ color: 'var(--gold)', fontStyle: 'italic' }}>A Vision for Tomorrow</em></h2>
-            <p>Ronaq-e-Pikar was founded with a simple idea — to celebrate our rich cultural heritage through modern, elegant, and high-quality clothing for both men and women.</p>
+            <p>Ronaq-e-Pikar was founded with a simple idea — to celebrate our rich cultural heritage through modern, elegant, and high-quality women&apos;s clothing.</p>
             <p>What started as a small dream has now become a growing brand, serving thousands of satisfied customers across Pakistan. We take pride in offering beautifully designed collections crafted with care, quality fabrics, and attention to detail.</p>
             <p>Our goal is to make traditional and contemporary fashion accessible to everyone — from everyday casuals to grand celebrations.</p>
             <div className="about-features">
               {[
                 ['💎', 'Premium Quality', 'Finest fabrics & craftsmanship'],
                 ['🌿', 'Timeless Designs', 'Tradition meets modern style'],
-                ['👥', 'For Everyone', 'Fashion for men and women'],
+                ['👗', 'For Every Woman', 'Timeless eastern & contemporary couture'],
                 ['❤️', 'Your Trust', 'Our biggest inspiration'],
               ].map(([icon, title, desc]) => (
                 <div key={title} className="about-feature">
@@ -80,8 +80,8 @@ const AboutPage = () => (
         <h2 style={{ fontFamily: 'Playfair Display', color: 'var(--text-heading)', marginBottom: 16 }}>Be Part of Our Story</h2>
         <p style={{ color: 'var(--text-muted)', marginBottom: 32 }}>Explore our latest collections and experience the elegance of Ronaq-e-Pikar.</p>
         <div style={{ display: 'flex', gap: 16, justifyContent: 'center' }}>
-          <Link to="/women" className="btn btn-primary btn-lg">Shop Women's</Link>
-          <Link to="/men" className="btn btn-outline btn-lg">Shop Men's</Link>
+          <Link to="/women" className="btn btn-primary btn-lg">Shop Women&apos;s</Link>
+          <Link to="/luxury" className="btn btn-outline btn-lg">Explore Luxury</Link>
         </div>
       </div>
     </section>
@@ -115,7 +115,7 @@ export const ContactPage = () => {
 
   return (
     <div>
-    <div style={{ background: 'linear-gradient(135deg, var(--navy-dark), var(--navy))', padding: '100px 0 60px', textAlign: 'center', color: 'white' }}>
+    <div style={{ background: 'linear-gradient(135deg, var(--navy-dark), var(--navy))', padding: '68px 0 44px', textAlign: 'center', color: 'white' }}>
       <div className="container">
         <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: 4, color: '#bfdbfe', marginBottom: 12, textTransform: 'uppercase' }}>Get in Touch</div>
         <h1 style={{ fontFamily: 'Playfair Display', fontSize: 'clamp(2.5rem, 5vw, 4rem)', color: '#ffffff', marginBottom: 16 }}>Contact Us</h1>

@@ -44,7 +44,7 @@ const Footer = () => {
                 </div>
               </div>
               <p className="footer-desc">
-                Timeless Pakistani couture crafted with fine fabrics for every occasion.
+                Timeless Pakistani women&apos;s couture crafted with fine fabrics for every occasion.
               </p>
               <form className="newsletter-input-wrap" onSubmit={handleSubscribe}>
                 <input
@@ -65,8 +65,9 @@ const Footer = () => {
             <div>
               <div className="footer-col-title">Shop</div>
               <div className="footer-links">
-                <Link to="/men" className="footer-link">Men&apos;s Collection</Link>
                 <Link to="/women" className="footer-link">Women&apos;s Collection</Link>
+                <Link to="/luxury" className="footer-link">Luxury Collection</Link>
+                <Link to="/wedding-edit" className="footer-link">Wedding Edit</Link>
                 <Link to="/products?newArrival=true" className="footer-link">New Arrivals</Link>
                 <Link to="/products?sale=true" className="footer-link">Sale</Link>
               </div>

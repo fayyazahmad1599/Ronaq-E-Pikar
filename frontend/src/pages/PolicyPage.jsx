@@ -7,16 +7,6 @@ const POLICY_CONTENT = {
     title: 'Size Guide',
     sections: [
       {
-        heading: "Men's Kurta & Shalwar Kameez (Inches)",
-        rows: [
-          ['Size S', 'Chest: 38" · Shoulder: 17.5" · Kurta Length: 39"'],
-          ['Size M', 'Chest: 40" · Shoulder: 18.5" · Kurta Length: 40"'],
-          ['Size L', 'Chest: 42" · Shoulder: 19.5" · Kurta Length: 41.5"'],
-          ['Size XL', 'Chest: 44" · Shoulder: 20.5" · Kurta Length: 43"'],
-          ['Size XXL', 'Chest: 46" · Shoulder: 21.5" · Kurta Length: 44"'],
-        ],
-      },
-      {
         heading: "Women's Pret & Stitched Suits (Inches)",
         rows: [
           ['Size S', 'Chest: 36" · Waist: 32" · Shirt Length: 38"'],
@@ -34,7 +24,7 @@ const POLICY_CONTENT = {
       {
         heading: 'Our Signature Fabrics',
         rows: [
-          ['Egyptian & Wash-n-Wear Cotton', 'Breathable, crisp drape ideal for Men\'s Kurtas and all-season wear.'],
+          ['Egyptian & Wash-n-Wear Cotton', 'Breathable, crisp drape ideal for stitched pret and all-season women\'s wear.'],
           ['Swiss Voile & Premium Lawn', 'Lightweight, high-thread-count summer weaves with soft finish.'],
           ['Pure Chiffon & Organza', 'Hand-embellished festive & bridal fabrics; dry clean recommended.'],
           ['Karandi & Wool Blend', 'Warm, structured winter fabrics suitable for cool evenings.'],
@@ -95,7 +85,7 @@ const PolicyPage = ({ type }) => {
     <div>
       <div style={{
         background: 'linear-gradient(135deg, var(--navy-dark), var(--navy))',
-        padding: '100px 0 60px', textAlign: 'center', color: 'white',
+        padding: '68px 0 44px', textAlign: 'center', color: 'white',
       }}>
         <div className="container">
           <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: 4, color: '#bfdbfe', marginBottom: 12, textTransform: 'uppercase' }}>

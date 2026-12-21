@@ -12,6 +12,7 @@ import Footer from './components/Footer';
 
 // Pages
 import HomePage from './pages/HomePage';
+import MenPage from './pages/MenPage';
 import CollectionPage from './pages/CollectionPage';
 import ProductDetailPage from './pages/ProductDetailPage';
 import LoginPage from './pages/LoginPage';
@@ -60,7 +61,7 @@ const App = () => {
           <Route path="/admin" element={<AdminPage />} />
           {/* Main pages */}
           <Route path="/" element={<MainLayout><HomePage /></MainLayout>} />
-          <Route path="/men" element={<MainLayout><CollectionPage category="Men" /></MainLayout>} />
+          <Route path="/men" element={<MainLayout><MenPage /></MainLayout>} />
           <Route path="/women" element={<MainLayout><CollectionPage category="Women" /></MainLayout>} />
           <Route path="/luxury" element={<MainLayout><CollectionPage category="Luxury" /></MainLayout>} />
           <Route path="/wedding-edit" element={<MainLayout><CollectionPage category="Wedding Edit" /></MainLayout>} />

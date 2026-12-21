@@ -13,8 +13,11 @@ const HomePage = () => {
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        const { data } = await API.get('/products?pageSize=24');
-        setAllProducts(data.products || []);
+        const { data } = await API.get('/products?category=Women&pageSize=40');
+        const womenProducts = (data.products || []).filter(
+          (p) => p.category?.toLowerCase() !== 'men'
+        );
+        setAllProducts(womenProducts);
       } catch (err) {
         console.error('Error fetching products:', err);
       } finally {
@@ -35,15 +38,15 @@ const HomePage = () => {
         title="New"
         titleAccent="Arrivals"
         eyebrow=""
-        subtitle="Shop the latest arrivals before they sell out"
+        subtitle="Shop the latest women's arrivals before they sell out"
         products={allProducts}
         activeCategory={activeCategory}
         onCategoryChange={setActiveCategory}
         categoryOptions={[
-          { label: "Collection", value: 'All' },
-          { label: "Men's Wardrobe", value: 'Men' },
-          { label: "Women's Wardrobe", value: 'Women' },
+          { label: 'New Arrival Collection', value: 'All' },
         ]}
+        ctaText="Explore Complete Women's Wardrobe"
+        ctaLink="/women"
         loading={loading}
       />
 
@@ -54,12 +57,10 @@ const HomePage = () => {
           title="MOST"
           titleAccent="TRENDING"
           eyebrow=""
-          subtitle="Discover the styles everyone is loving right now."
+          subtitle="Discover the women's styles everyone is loving right now."
           products={newArrivals}
           categoryOptions={[
-            { label: "Collection", value: 'All' },
-            { label: "Men's", value: 'Men' },
-            { label: "Women's", value: 'Women' },
+            { label: 'Most Trending Collection', value: 'All' },
           ]}
           ctaText="Explore Most Trending"
           ctaLink="/products?newArrival=true"

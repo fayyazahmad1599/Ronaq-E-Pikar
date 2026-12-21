@@ -200,7 +200,7 @@ const Navbar = () => {
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder="Search for kurtas, suits, lawn, chiffon..."
+                placeholder="Search for lawn suits, chiffon, formal, pret..."
                 className="form-input"
                 autoFocus
               />

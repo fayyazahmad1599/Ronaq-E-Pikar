@@ -1,196 +1,104 @@
-import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { FiChevronLeft, FiChevronRight, FiArrowRight } from 'react-icons/fi';
 import './HeroCarousel.css';
 
-const HERO_SLIDES = [
+const MODEL_SHOWCASE = [
   {
-    id: 'signature-collection',
-    image: '/images/hero-slide-1.jpg',
-    fallbackImage:
-      'https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?w=1600&q=85',
-    eyebrow: 'NEW SEASON SHOWCASE',
-    title: 'Ronaq-e-Pikar',
-    titleAccent: 'Collection',
-    subtitle:
-      'Experience the pinnacle of Pakistani haute couture — where timeless heritage meets contemporary royal tailoring.',
-    ctaText: 'Explore Collection',
-    ctaLink: '/products?newArrival=true',
-    secondaryText: "Women's Edit",
-    secondaryLink: '/women',
-    accentTint: 'rgba(9, 23, 46, 0.88)',
+    id: 'royal-bridal',
+    image: '/images/runway-model-1.png',
+    tag: 'Wedding Edit',
+    title: 'Royal Bridal Crimson',
+    link: '/wedding-edit',
   },
   {
-    id: 'wedding-formals',
-    image: '/images/hero-slide-2.jpg',
-    fallbackImage:
-      'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=1600&q=85',
-    eyebrow: 'LIMITED EDITION',
-    title: 'Royal Wedding',
-    titleAccent: 'Formals',
-    subtitle:
-      'Handcrafted zari, dabka & velvet ensembles tailored for unforgettable festive and bridal celebrations.',
-    ctaText: 'Shop Wedding Edit',
-    ctaLink: '/wedding-edit',
-    secondaryText: 'Luxury Pret',
-    secondaryLink: '/luxury',
-    accentTint: 'rgba(9, 23, 46, 0.88)',
+    id: 'ivory-gharara',
+    image: '/images/runway-model-2.png',
+    tag: 'Luxury Formal',
+    title: 'Ivory Champagne Gharara',
+    link: '/luxury',
   },
   {
-    id: 'mens-atelier',
-    image: '/images/hero-slide-3.jpg',
-    fallbackImage:
-      'https://images.unsplash.com/photo-1593030761757-71fae45fa0e7?w=1600&q=85',
-    eyebrow: 'MENSWEAR ATELIER',
-    title: 'Crafted For',
-    titleAccent: 'Distinction',
-    subtitle:
-      'Breathable cotton lawn kurtas, silk blends, and sharp waistcoats designed for effortless elegance.',
-    ctaText: "Shop Men's",
-    ctaLink: '/men',
-    secondaryText: 'View All',
-    secondaryLink: '/products',
-    accentTint: 'rgba(9, 23, 46, 0.90)',
+    id: 'emerald-banarsi',
+    image: '/images/runway-model-3.png',
+    tag: 'Festive Pret',
+    title: 'Emerald Banarsi Couture',
+    link: '/women',
   },
   {
-    id: 'luxury-chiffon',
-    image: 'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=1600&q=85',
-    fallbackImage: '/images/hero-slide-1.jpg',
-    eyebrow: 'LUXURY PRET',
-    title: 'Timeless Grace',
-    titleAccent: 'In Silk & Chiffon',
-    subtitle:
-      'Delicate handwork, flowing silhouettes, and signature navy-inspired elegance for evening soirées.',
-    ctaText: 'Shop Luxury',
-    ctaLink: '/luxury',
-    secondaryText: "Women's Collection",
-    secondaryLink: '/women',
-    accentTint: 'rgba(9, 23, 46, 0.88)',
+    id: 'rose-peshwas',
+    image: '/images/runway-model-4.png',
+    tag: 'Evening Couture',
+    title: 'Rose Zari Peshwas',
+    link: '/luxury',
   },
   {
-    id: 'festive-seasonal',
-    image: 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?w=1600&q=85',
-    fallbackImage: '/images/hero-slide-3.jpg',
-    eyebrow: 'TAILORED FORMALS',
-    title: 'Sharp Tailoring',
-    titleAccent: 'Modern Heritage',
-    subtitle:
-      'Refined waistcoats, formal suiting, and classic eastern silhouettes crafted for distinction.',
-    ctaText: "Shop Men's",
-    ctaLink: '/men',
-    secondaryText: 'New Arrivals',
-    secondaryLink: '/products?newArrival=true',
-    accentTint: 'rgba(9, 23, 46, 0.88)',
+    id: 'black-velvet',
+    image: '/images/runway-model-5.png',
+    tag: 'Winter Velvet',
+    title: 'Jet Black Tilla Velvet',
+    link: '/women',
   },
   {
-    id: 'atelier-boutique',
-    image: 'https://images.unsplash.com/photo-1441984904996-e0b6ba687e04?w=1600&q=85',
-    fallbackImage: '/images/hero-slide-2.jpg',
-    eyebrow: 'ATELIER SHOWCASE',
-    title: 'Effortless',
-    titleAccent: 'Everyday Couture',
-    subtitle:
-      'Curated stitched and unstitched ensembles crafted from breathable fabrics for every occasion.',
-    ctaText: 'Shop All Arrivals',
-    ctaLink: '/products',
-    secondaryText: 'Wedding Edit',
-    secondaryLink: '/wedding-edit',
-    accentTint: 'rgba(9, 23, 46, 0.88)',
+    id: 'midnight-sapphire',
+    image: '/images/runway-model-6.png',
+    tag: 'New Arrivals',
+    title: 'Midnight Sapphire Suit',
+    link: '/products?newArrival=true',
+  },
+  {
+    id: 'maroon-formal',
+    image: '/images/runway-model-7.png',
+    tag: 'Signature Pret',
+    title: 'Maroon Zari Ensemble',
+    link: '/women',
   },
 ];
 
-const AUTOPLAY_INTERVAL = 5500;
-const SWIPE_THRESHOLD = 48;
+const AUTOPLAY_INTERVAL = 5000;
+const SWIPE_THRESHOLD = 36;
 
 const HeroCarousel = () => {
-  const slideCount = HERO_SLIDES.length;
+  const navigate = useNavigate();
+  const count = MODEL_SHOWCASE.length;
+  const half = Math.floor(count / 2);
 
-  // Extended array: [lastClone, ...HERO_SLIDES, firstClone] for seamless infinite looping
-  const extendedSlides = useMemo(
-    () => [
-      { ...HERO_SLIDES[slideCount - 1], _key: 'clone-last' },
-      ...HERO_SLIDES.map((s) => ({ ...s, _key: s.id })),
-      { ...HERO_SLIDES[0], _key: 'clone-first' },
-    ],
-    [slideCount]
-  );
-
-  // Start on index 1 (first real slide)
-  const [trackIndex, setTrackIndex] = useState(1);
-  const [enableTransition, setEnableTransition] = useState(true);
+  const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [dragOffset, setDragOffset] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
+  const [viewportWidth, setViewportWidth] = useState(
+    typeof window !== 'undefined' ? window.innerWidth : 1280
+  );
 
   const pointerStartX = useRef(0);
   const pointerActive = useRef(false);
-  const trackRef = useRef(null);
+  const movedDist = useRef(0);
 
-  const activeDotIndex = ((trackIndex - 1) % slideCount + slideCount) % slideCount;
-
-  const snapSilently = useCallback((targetTrackIndex, thenMoveTo) => {
-    setEnableTransition(false);
-    setTrackIndex(targetTrackIndex);
-    if (thenMoveTo !== undefined) {
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          setEnableTransition(true);
-          setTrackIndex(thenMoveTo);
-        });
-      });
-    } else {
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          setEnableTransition(true);
-        });
-      });
-    }
-  }, []);
-
-  const goToSlide = useCallback((realIndex) => {
-    setEnableTransition(true);
-    setTrackIndex(realIndex + 1);
+  useEffect(() => {
+    const onResize = () => setViewportWidth(window.innerWidth);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
   }, []);
 
   const goNext = useCallback(() => {
-    if (trackIndex >= slideCount + 1) {
-      snapSilently(1, 2);
-      return;
-    }
-    setEnableTransition(true);
-    setTrackIndex((prev) => prev + 1);
-  }, [trackIndex, slideCount, snapSilently]);
+    setActiveIndex((prev) => (prev + 1) % count);
+  }, [count]);
 
   const goPrev = useCallback(() => {
-    if (trackIndex <= 0) {
-      snapSilently(slideCount, slideCount - 1);
-      return;
-    }
-    setEnableTransition(true);
-    setTrackIndex((prev) => prev - 1);
-  }, [trackIndex, slideCount, snapSilently]);
+    setActiveIndex((prev) => (prev - 1 + count) % count);
+  }, [count]);
 
-  // Seamlessly jump from cloned edge slide back to its matching real slide after animation
-  const handleTrackTransitionEnd = (e) => {
-    if (e.target !== trackRef.current) return;
-    if (trackIndex === 0) {
-      snapSilently(slideCount);
-    } else if (trackIndex === slideCount + 1) {
-      snapSilently(1);
-    }
-  };
-
-  // Auto-advance slides in an infinite loop
   useEffect(() => {
     if (isPaused || isDragging) return undefined;
     const timer = setInterval(goNext, AUTOPLAY_INTERVAL);
     return () => clearInterval(timer);
   }, [goNext, isPaused, isDragging]);
 
-  // Pointer / touch swipe handlers for left-right sliding
   const handlePointerDown = (e) => {
     if (e.target.closest('a, button')) return;
     pointerActive.current = true;
+    movedDist.current = 0;
     pointerStartX.current = e.clientX;
     setIsDragging(true);
     setDragOffset(0);
@@ -199,7 +107,9 @@ const HeroCarousel = () => {
   const handlePointerMove = (e) => {
     if (!pointerActive.current) return;
     const delta = e.clientX - pointerStartX.current;
-    setDragOffset(delta);
+    movedDist.current = Math.abs(delta);
+    const clamped = Math.max(-140, Math.min(140, delta));
+    setDragOffset(clamped);
   };
 
   const finishDrag = () => {
@@ -225,10 +135,26 @@ const HeroCarousel = () => {
     }
   };
 
+  const handleModelClick = (idx, offset, item) => {
+    if (movedDist.current > 8) return;
+    if (offset !== 0) {
+      setActiveIndex(idx);
+    } else {
+      navigate(item.link);
+    }
+  };
+
+  const isMobile = viewportWidth <= 768;
+  const xStep = isMobile
+    ? Math.min(130, Math.max(92, Math.round(viewportWidth * 0.25)))
+    : Math.min(235, Math.max(150, Math.round(viewportWidth * 0.165)));
+
+  const activeModel = MODEL_SHOWCASE[activeIndex];
+
   return (
-    <section className="hero-carousel-outer" aria-label="Featured Collections">
+    <section className="hero-carousel-outer" aria-label="Ronaq-e-Pikar Modeling Room">
       <div
-        className={`hero-carousel-frame ${isDragging ? 'is-dragging' : ''}`}
+        className={`hero-carousel-frame modeling-room-frame ${isDragging ? 'is-dragging' : ''}`}
         tabIndex={0}
         onKeyDown={handleKeyDown}
         onMouseEnter={() => setIsPaused(true)}
@@ -241,79 +167,109 @@ const HeroCarousel = () => {
         onPointerUp={finishDrag}
         onPointerCancel={finishDrag}
       >
-        {/* Infinite Loop Sliding Track */}
-        <div
-          ref={trackRef}
-          className="hero-carousel-track"
-          onTransitionEnd={handleTrackTransitionEnd}
-          style={{
-            transform: `translate3d(calc(-${trackIndex * 100}% + ${dragOffset}px), 0, 0)`,
-            transition:
-              isDragging || !enableTransition
-                ? 'none'
-                : 'transform 0.65s cubic-bezier(0.22, 1, 0.36, 1)',
-          }}
-        >
-          {extendedSlides.map((slide, idx) => (
-            <div
-              key={slide._key}
-              className={`hero-slide ${idx === trackIndex ? 'is-active' : ''}`}
-              aria-hidden={idx !== trackIndex}
-            >
-              <img
-                src={slide.image}
-                alt={`${slide.title} ${slide.titleAccent}`}
-                className="hero-slide-img"
-                draggable={false}
-                onError={(e) => {
-                  if (e.currentTarget.src !== slide.fallbackImage) {
-                    e.currentTarget.src = slide.fallbackImage;
-                  }
-                }}
-              />
+        {/* Fixed Luxury Modeling Room Background */}
+        <img
+          src="/images/modeling-room-bg.jpg"
+          alt="Ronaq-e-Pikar Modeling Room"
+          className="modeling-room-bg"
+          draggable={false}
+        />
+        <div className="modeling-room-vignette" />
+        <div className="modeling-room-spotlight" />
 
-              {/* Editorial Gradient Scrim (navy left for text, open right for models) */}
-              <div
-                className="hero-slide-overlay"
-                style={{
-                  background: `linear-gradient(95deg, ${slide.accentTint} 0%, rgba(15, 35, 66, 0.56) 44%, rgba(15, 35, 66, 0.1) 78%, rgba(15, 35, 66, 0.2) 100%)`,
-                }}
-              />
-
-              {/* Slide Content */}
-              <div className="hero-slide-content">
-                <div className="hero-slide-eyebrow">
-                  <span className="hero-eyebrow-dot">✦</span>
-                  <span>{slide.eyebrow}</span>
-                </div>
-
-                <h1 className="hero-slide-title">
-                  {slide.title}{' '}
-                  <span className="hero-slide-title-accent">{slide.titleAccent}</span>
-                </h1>
-
-                <p className="hero-slide-subtitle">{slide.subtitle}</p>
-
-                <div className="hero-slide-actions">
-                  <Link to={slide.ctaLink} className="hero-slide-btn hero-slide-btn-primary">
-                    <span>{slide.ctaText}</span>
-                    <FiArrowRight size={16} />
-                  </Link>
-                  <Link to={slide.secondaryLink} className="hero-slide-btn hero-slide-btn-outline">
-                    <span>{slide.secondaryText}</span>
-                  </Link>
-                </div>
-              </div>
-            </div>
-          ))}
+        {/* Top Editorial Title */}
+        <div className="modeling-room-header">
+          <div className="hero-slide-eyebrow">
+            <span className="hero-eyebrow-dot">✦</span>
+            <span>RONAQ-E-PIKAR ATELIER</span>
+          </div>
+          <h1 className="modeling-room-heading">
+            Women&apos;s <span>Couture Runway</span>
+          </h1>
         </div>
 
-        {/* Left / Right Circular Navigation Arrows */}
+        {/* 3D Depth Stage of Standing Female Models */}
+        <div className="modeling-stage">
+          {MODEL_SHOWCASE.map((model, idx) => {
+            let offset = idx - activeIndex;
+            if (offset > half) offset -= count;
+            if (offset < -half) offset += count;
+
+            const absOff = Math.abs(offset);
+            const isCenter = offset === 0;
+            const isHiddenWing = absOff >= 3;
+
+            const scale =
+              offset === 0 ? 1 : absOff === 1 ? 0.72 : absOff === 2 ? 0.52 : 0.38;
+            const liftY = isMobile
+              ? offset === 0
+                ? 0
+                : absOff === 1
+                ? -22
+                : absOff === 2
+                ? -42
+                : -56
+              : offset === 0
+              ? 0
+              : absOff === 1
+              ? -32
+              : absOff === 2
+              ? -60
+              : -80;
+
+            const translateX = offset * xStep + dragOffset * 0.55;
+            const brightness =
+              offset === 0 ? 1.04 : absOff === 1 ? 0.84 : absOff === 2 ? 0.66 : 0.45;
+            const opacity =
+              offset === 0 ? 1 : absOff === 1 ? 0.95 : absOff === 2 ? 0.8 : 0;
+            const zIndex = 20 - absOff * 4;
+
+            return (
+              <div
+                key={model.id}
+                className={`runway-model-slot ${isCenter ? 'is-center' : ''} ${
+                  isHiddenWing ? 'is-wing' : ''
+                }`}
+                style={{
+                  transform: `translate3d(${translateX.toFixed(1)}px, ${liftY}px, 0) scale(${scale})`,
+                  zIndex,
+                  opacity,
+                  filter: `brightness(${brightness})`,
+                  transition: isDragging
+                    ? 'opacity 0.35s ease, filter 0.35s ease'
+                    : 'transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease, filter 0.5s ease',
+                }}
+                onClick={() => handleModelClick(idx, offset, model)}
+                role="button"
+                tabIndex={isHiddenWing ? -1 : 0}
+                aria-label={`${model.title} — ${isCenter ? 'Shop collection' : 'Bring to center'}`}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    handleModelClick(idx, offset, model);
+                  }
+                }}
+              >
+                <div className="runway-model-figure">
+                  <img
+                    src={model.image}
+                    alt={model.title}
+                    className="runway-model-img"
+                    draggable={false}
+                  />
+                  <div className="runway-floor-shadow" />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Left / Right Navigation Arrows */}
         <button
           type="button"
           className="hero-nav-arrow hero-nav-prev"
           onClick={goPrev}
-          aria-label="Previous slide"
+          aria-label="Previous model"
         >
           <FiChevronLeft size={20} />
         </button>
@@ -322,24 +278,38 @@ const HeroCarousel = () => {
           type="button"
           className="hero-nav-arrow hero-nav-next"
           onClick={goNext}
-          aria-label="Next slide"
+          aria-label="Next model"
         >
           <FiChevronRight size={20} />
         </button>
 
-        {/* Bottom Center Pill Pagination Dots */}
-        <div className="hero-pagination" role="tablist" aria-label="Slide selector">
-          {HERO_SLIDES.map((slide, idx) => (
-            <button
-              key={slide.id}
-              type="button"
-              role="tab"
-              aria-selected={idx === activeDotIndex}
-              aria-label={`Go to slide ${idx + 1}: ${slide.title} ${slide.titleAccent}`}
-              className={`hero-dot ${idx === activeDotIndex ? 'is-active' : ''}`}
-              onClick={() => goToSlide(idx)}
-            />
-          ))}
+        {/* Bottom Spotlight Bar: Active Model Info + CTA + Pagination Dots */}
+        <div className="modeling-bottom-bar">
+          <div className="modeling-active-meta">
+            <span className="modeling-active-tag">{activeModel.tag}</span>
+            <span className="modeling-active-title">{activeModel.title}</span>
+          </div>
+
+          <div className="modeling-bottom-controls">
+            <div className="hero-pagination" role="tablist" aria-label="Model selector">
+              {MODEL_SHOWCASE.map((m, idx) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={idx === activeIndex}
+                  aria-label={`Select ${m.title}`}
+                  className={`hero-dot ${idx === activeIndex ? 'is-active' : ''}`}
+                  onClick={() => setActiveIndex(idx)}
+                />
+              ))}
+            </div>
+
+            <Link to={activeModel.link} className="hero-slide-btn hero-slide-btn-primary modeling-cta-btn">
+              <span>Explore Look</span>
+              <FiArrowRight size={15} />
+            </Link>
+          </div>
         </div>
       </div>
     </section>
