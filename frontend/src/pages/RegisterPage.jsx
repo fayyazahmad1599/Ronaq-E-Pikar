@@ -54,7 +54,7 @@ const RegisterPage = () => {
         }} />
         <div className="auth-visual-content">
           <div style={{ fontFamily: 'Playfair Display', fontSize: 72, color: '#ffffff', opacity: 0.9, marginBottom: 32 }}>R</div>
-          <h2>Join Ronaq-e-Pikar</h2>
+          <h2>Join Ronaq-e-Paikar</h2>
           <p>Create your account and enjoy exclusive member benefits, early access to new arrivals, and personalized recommendations.</p>
           <div style={{ marginTop: 40, background: 'rgba(255,255,255,0.1)', borderRadius: 12, padding: '20px 24px', border: '1px solid rgba(255,255,255,0.2)' }}>
             <div style={{ fontSize: 13, color: '#ffffff', fontWeight: 600, marginBottom: 8 }}>Member Benefits:</div>

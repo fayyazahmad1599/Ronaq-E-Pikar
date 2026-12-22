@@ -447,10 +447,10 @@ const LuxuryWardrobe = ({
                             x2="100%"
                             y2="100%"
                           >
-                            <stop offset="0%" stopColor="#f8fafc" />
-                            <stop offset="45%" stopColor="#cbd5e1" />
-                            <stop offset="80%" stopColor="#64748b" />
-                            <stop offset="100%" stopColor="#334155" />
+                            <stop offset="0%" stopColor="#fef9e7" />
+                            <stop offset="45%" stopColor="#d8b774" />
+                            <stop offset="80%" stopColor="#a68342" />
+                            <stop offset="100%" stopColor="#6b5020" />
                           </linearGradient>
                         </defs>
                         {/* Top wire hook wrapping over top & front of pipe (back stem hidden behind pipe) */}
@@ -469,15 +469,15 @@ const LuxuryWardrobe = ({
                           strokeLinecap="round"
                           fill="none"
                         />
-                        {/* Brass/steel collar anchored flush into wooden hanger apex */}
+                        {/* Brass collar anchored flush into wooden hanger apex */}
                         <rect
                           x="9"
                           y="18.5"
                           width="4"
                           height="3.2"
                           rx="1"
-                          fill="#64748b"
-                          stroke="#334155"
+                          fill="#a68342"
+                          stroke="#6b5020"
                           strokeWidth="0.5"
                         />
                       </svg>

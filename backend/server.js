@@ -58,7 +58,7 @@ app.use('/api', contactRoutes);
 
 // Health check
 app.get('/api/health', (_req, res) =>
-  res.json({ status: 'OK', message: 'Ronaq-e-Pikar API is running' })
+  res.json({ status: 'OK', message: 'Ronaq-e-Paikar API is running' })
 );
 
 // Serve built frontend in production if present

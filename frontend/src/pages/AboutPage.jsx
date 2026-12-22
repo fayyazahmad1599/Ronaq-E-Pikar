@@ -15,7 +15,7 @@ const AboutPage = () => (
       padding: '68px 0 44px', textAlign: 'center', color: 'white',
     }}>
       <div className="container">
-        <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: 4, color: '#bfdbfe', marginBottom: 12, textTransform: 'uppercase' }}>About Ronaq-e-Pikar</div>
+        <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: 4, color: '#bfdbfe', marginBottom: 12, textTransform: 'uppercase' }}>About Ronaq-e-Paikar</div>
         <h1 style={{ fontFamily: 'Playfair Display', fontSize: 'clamp(2.5rem, 5vw, 4rem)', color: '#ffffff', marginBottom: 16 }}>Our Story</h1>
         <p style={{ color: 'rgba(255,255,255,0.7)', fontSize: '1.1rem', maxWidth: 600, margin: '0 auto' }}>
           A passion for tradition. A vision for tomorrow.
@@ -42,7 +42,7 @@ const AboutPage = () => (
           <div className="about-content">
             <div className="label">Our Story</div>
             <h2>A Passion for Tradition,<br /><em style={{ color: 'var(--gold)', fontStyle: 'italic' }}>A Vision for Tomorrow</em></h2>
-            <p>Ronaq-e-Pikar was founded with a simple idea — to celebrate our rich cultural heritage through modern, elegant, and high-quality women&apos;s clothing.</p>
+            <p>Ronaq-e-Paikar was founded with a simple idea — to celebrate our rich cultural heritage through modern, elegant, and high-quality women&apos;s clothing.</p>
             <p>What started as a small dream has now become a growing brand, serving thousands of satisfied customers across Pakistan. We take pride in offering beautifully designed collections crafted with care, quality fabrics, and attention to detail.</p>
             <p>Our goal is to make traditional and contemporary fashion accessible to everyone — from everyday casuals to grand celebrations.</p>
             <div className="about-features">
@@ -78,7 +78,7 @@ const AboutPage = () => (
     <section style={{ background: 'var(--bg-surface)', padding: '60px 0', textAlign: 'center', borderTop: '1px solid var(--border-subtle)', borderBottom: '1px solid var(--border-subtle)' }}>
       <div className="container">
         <h2 style={{ fontFamily: 'Playfair Display', color: 'var(--text-heading)', marginBottom: 16 }}>Be Part of Our Story</h2>
-        <p style={{ color: 'var(--text-muted)', marginBottom: 32 }}>Explore our latest collections and experience the elegance of Ronaq-e-Pikar.</p>
+        <p style={{ color: 'var(--text-muted)', marginBottom: 32 }}>Explore our latest collections and experience the elegance of Ronaq-e-Paikar.</p>
         <div style={{ display: 'flex', gap: 16, justifyContent: 'center' }}>
           <Link to="/women" className="btn btn-primary btn-lg">Shop Women&apos;s</Link>
           <Link to="/luxury" className="btn btn-outline btn-lg">Explore Luxury</Link>

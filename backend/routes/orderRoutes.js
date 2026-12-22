@@ -4,8 +4,43 @@ import Stripe from 'stripe';
 import Order from '../models/orderModel.js';
 import Product from '../models/productModel.js';
 import { protect, admin } from '../middleware/authMiddleware.js';
+import {
+  checkWhatsAppAvailability,
+  generateConfirmToken,
+  normalizePhoneNumber,
+  sendOrderConfirmationMessage,
+} from '../utils/messagingService.js';
 
 const router = express.Router();
+
+const getClientBaseUrl = () =>
+  (process.env.CLIENT_URL || 'http://localhost:5173').split(',')[0].trim();
+
+const applyCustomerConfirmationAction = async (order, action, replyText) => {
+  const isConfirm = action === 'confirm';
+  if (isConfirm) {
+    if (order.status === 'Pending' || order.status === 'Confirmed') {
+      order.status = 'Confirmed';
+    }
+    order.confirmation = {
+      ...(order.confirmation?.toObject ? order.confirmation.toObject() : order.confirmation || {}),
+      messageStatus: 'confirmed',
+      respondedAt: new Date(),
+      customerReply: replyText || 'Confirm my order',
+    };
+  } else {
+    if (order.status !== 'Delivered' && order.status !== 'Shipped') {
+      order.status = 'Cancelled';
+    }
+    order.confirmation = {
+      ...(order.confirmation?.toObject ? order.confirmation.toObject() : order.confirmation || {}),
+      messageStatus: 'cancelled',
+      respondedAt: new Date(),
+      customerReply: replyText || 'Cancel my order',
+    };
+  }
+  return order.save();
+};
 
 const getStripeClient = () => {
   const key = process.env.STRIPE_SECRET_KEY;
@@ -91,6 +126,9 @@ router.post(
       (paymentMethod === 'EasyPaisa' || paymentMethod === 'JazzCash') &&
       paymentResult?.transactionId;
 
+    const waCheck = await checkWhatsAppAvailability(shippingAddress.phone);
+    const confirmToken = generateConfirmToken();
+
     const order = new Order({
       user: req.user._id,
       orderItems: verifiedItems,
@@ -117,10 +155,168 @@ router.post(
       shippingPrice,
       totalPrice,
       status: isWalletSubmission ? 'Processing' : 'Pending',
+      confirmation: {
+        phoneE164: waCheck.phoneE164,
+        hasWhatsApp: waCheck.hasWhatsApp,
+        whatsappChecked: waCheck.whatsappChecked,
+        checkSource: waCheck.checkSource,
+        channel: 'none',
+        messageStatus: 'not_sent',
+        confirmToken,
+      },
     });
 
     const createdOrder = await order.save();
     res.status(201).json(createdOrder);
+  })
+);
+
+// @desc    WhatsApp Cloud API webhook verification
+// @route   GET /api/orders/whatsapp-webhook
+router.get('/whatsapp-webhook', (req, res) => {
+  const mode = req.query['hub.mode'];
+  const token = req.query['hub.verify_token'];
+  const challenge = req.query['hub.challenge'];
+  const verifyToken = process.env.WHATSAPP_VERIFY_TOKEN || 'ronaq_e_pikar_verify';
+
+  if (mode === 'subscribe' && token === verifyToken) {
+    res.status(200).send(challenge);
+    return;
+  }
+  res.sendStatus(403);
+});
+
+// @desc    Handle incoming WhatsApp / Twilio reply webhook (Confirm / Cancel order)
+// @route   POST /api/orders/whatsapp-webhook
+router.post(
+  '/whatsapp-webhook',
+  asyncHandler(async (req, res) => {
+    let fromPhone = '';
+    let replyId = '';
+    let replyText = '';
+
+    // Meta WhatsApp Cloud API format
+    const metaMsg = req.body?.entry?.[0]?.changes?.[0]?.value?.messages?.[0];
+    if (metaMsg) {
+      fromPhone = metaMsg.from || '';
+      replyId = metaMsg.interactive?.button_reply?.id || '';
+      replyText =
+        metaMsg.interactive?.button_reply?.title || metaMsg.text?.body || '';
+    } else if (req.body?.From) {
+      // Twilio WhatsApp / SMS webhook format
+      fromPhone = String(req.body.From).replace(/^whatsapp:/i, '');
+      replyId = req.body.ButtonPayload || '';
+      replyText = req.body.Body || req.body.ButtonText || '';
+    }
+
+    const normalizedText = String(replyText || '').trim().toLowerCase();
+    const isConfirm =
+      replyId.startsWith('confirm_') ||
+      normalizedText.includes('confirm');
+    const isCancel =
+      replyId.startsWith('cancel_') ||
+      normalizedText.includes('cancel');
+
+    if (isConfirm || isCancel) {
+      let targetOrder = null;
+      const explicitIdMatch = replyId.match(/^(?:confirm|cancel)_([a-f0-9]{24})$/i);
+      if (explicitIdMatch) {
+        targetOrder = await Order.findById(explicitIdMatch[1]);
+      }
+
+      if (!targetOrder && fromPhone) {
+        const parsed = normalizePhoneNumber(fromPhone);
+        if (parsed.e164) {
+          targetOrder = await Order.findOne({
+            'confirmation.phoneE164': parsed.e164,
+            status: { $in: ['Pending', 'Confirmed'] },
+          }).sort({ createdAt: -1 });
+        }
+      }
+
+      if (targetOrder) {
+        await applyCustomerConfirmationAction(
+          targetOrder,
+          isConfirm ? 'confirm' : 'cancel',
+          replyText || (isConfirm ? 'Confirm my order' : 'Cancel my order')
+        );
+      }
+    }
+
+    if (req.body?.From) {
+      res.type('text/xml').send('<Response></Response>');
+      return;
+    }
+    res.sendStatus(200);
+  })
+);
+
+// @desc    Public order summary for one-tap WhatsApp / SMS confirmation link
+// @route   GET /api/orders/public-confirm/:id
+router.get(
+  '/public-confirm/:id',
+  asyncHandler(async (req, res) => {
+    const token = String(req.query.token || '');
+    const order = await Order.findById(req.params.id);
+    if (!order || !token || order.confirmation?.confirmToken !== token) {
+      res.status(404).json({ message: 'Invalid or expired confirmation link' });
+      return;
+    }
+
+    res.json({
+      _id: order._id,
+      shortId: order._id.toString().slice(-6).toUpperCase(),
+      customerName: order.shippingAddress?.fullName || 'Valued Customer',
+      totalPrice: order.totalPrice,
+      paymentMethod: order.paymentMethod,
+      status: order.status,
+      orderItems: order.orderItems.map((i) => ({
+        name: i.name,
+        qty: i.qty,
+        size: i.size,
+        price: i.price,
+      })),
+      confirmation: {
+        messageStatus: order.confirmation?.messageStatus || 'not_sent',
+        respondedAt: order.confirmation?.respondedAt || null,
+        customerReply: order.confirmation?.customerReply || '',
+      },
+    });
+  })
+);
+
+// @desc    Customer one-tap order confirmation or cancellation
+// @route   POST /api/orders/public-confirm/:id
+router.post(
+  '/public-confirm/:id',
+  asyncHandler(async (req, res) => {
+    const { token, action } = req.body || {};
+    if (!['confirm', 'cancel'].includes(action)) {
+      res.status(400).json({ message: 'Action must be confirm or cancel' });
+      return;
+    }
+
+    const order = await Order.findById(req.params.id);
+    if (!order || !token || order.confirmation?.confirmToken !== token) {
+      res.status(404).json({ message: 'Invalid or expired confirmation link' });
+      return;
+    }
+
+    const updated = await applyCustomerConfirmationAction(
+      order,
+      action,
+      action === 'confirm' ? 'Confirm my order' : 'Cancel my order'
+    );
+
+    res.json({
+      _id: updated._id,
+      status: updated.status,
+      confirmation: {
+        messageStatus: updated.confirmation?.messageStatus,
+        respondedAt: updated.confirmation?.respondedAt,
+        customerReply: updated.confirmation?.customerReply,
+      },
+    });
   })
 );
 
@@ -324,7 +520,7 @@ router.put(
   })
 );
 
-// @desc    Get all orders (Admin)
+// @desc    Get all orders (Admin) - ensures WhatsApp check info exists on legacy orders
 // @route   GET /api/orders
 router.get(
   '/',
@@ -332,7 +528,155 @@ router.get(
   admin,
   asyncHandler(async (_req, res) => {
     const orders = await Order.find({}).populate('user', 'id name email').sort({ createdAt: -1 });
+    for (const order of orders) {
+      if (!order.confirmation?.whatsappChecked || !order.confirmation?.confirmToken) {
+        const waCheck = await checkWhatsAppAvailability(order.shippingAddress?.phone);
+        order.confirmation = {
+          ...(order.confirmation?.toObject ? order.confirmation.toObject() : order.confirmation || {}),
+          phoneE164: order.confirmation?.phoneE164 || waCheck.phoneE164,
+          hasWhatsApp: order.confirmation?.whatsappChecked
+            ? order.confirmation.hasWhatsApp
+            : waCheck.hasWhatsApp,
+          whatsappChecked: true,
+          checkSource: order.confirmation?.checkSource || waCheck.checkSource,
+          confirmToken: order.confirmation?.confirmToken || generateConfirmToken(),
+        };
+        await order.save();
+      }
+    }
     res.json(orders);
+  })
+);
+
+// @desc    Check or toggle WhatsApp availability on an order phone number (Admin)
+// @route   POST /api/orders/:id/check-whatsapp
+router.post(
+  '/:id/check-whatsapp',
+  protect,
+  admin,
+  asyncHandler(async (req, res) => {
+    const order = await Order.findById(req.params.id).populate('user', 'id name email');
+    if (!order) {
+      res.status(404).json({ message: 'Order not found' });
+      return;
+    }
+
+    const waCheck = await checkWhatsAppAvailability(order.shippingAddress?.phone);
+    const hasOverride = typeof req.body?.hasWhatsApp === 'boolean';
+    order.confirmation = {
+      ...(order.confirmation?.toObject ? order.confirmation.toObject() : order.confirmation || {}),
+      phoneE164: waCheck.phoneE164,
+      hasWhatsApp: hasOverride ? req.body.hasWhatsApp : waCheck.hasWhatsApp,
+      whatsappChecked: true,
+      checkSource: hasOverride ? 'manual' : waCheck.checkSource,
+      confirmToken: order.confirmation?.confirmToken || generateConfirmToken(),
+    };
+
+    const updated = await order.save();
+    res.json(updated);
+  })
+);
+
+// @desc    Send Ronaq-e-Pikar WhatsApp or SMS order confirmation prompt (Admin)
+// @route   POST /api/orders/:id/send-confirmation
+router.post(
+  '/:id/send-confirmation',
+  protect,
+  admin,
+  asyncHandler(async (req, res) => {
+    const order = await Order.findById(req.params.id).populate('user', 'id name email');
+    if (!order) {
+      res.status(404).json({ message: 'Order not found' });
+      return;
+    }
+
+    if (!order.confirmation?.whatsappChecked || !order.confirmation?.confirmToken) {
+      const waCheck = await checkWhatsAppAvailability(order.shippingAddress?.phone);
+      order.confirmation = {
+        ...(order.confirmation?.toObject ? order.confirmation.toObject() : order.confirmation || {}),
+        phoneE164: waCheck.phoneE164,
+        hasWhatsApp: waCheck.hasWhatsApp,
+        whatsappChecked: true,
+        checkSource: waCheck.checkSource,
+        confirmToken: generateConfirmToken(),
+      };
+    }
+
+    const channel =
+      req.body?.channel === 'sms' || req.body?.channel === 'whatsapp'
+        ? req.body.channel
+        : order.confirmation.hasWhatsApp
+        ? 'whatsapp'
+        : 'sms';
+
+    const result = await sendOrderConfirmationMessage({
+      order,
+      channel,
+      clientUrl: getClientBaseUrl(),
+    });
+
+    if (!result.ok) {
+      order.confirmation = {
+        ...(order.confirmation?.toObject ? order.confirmation.toObject() : order.confirmation || {}),
+        hasWhatsApp: result.notOnWhatsApp ? false : order.confirmation.hasWhatsApp,
+        channel,
+        messageStatus: 'failed',
+        errorMessage: result.error,
+      };
+      const saved = await order.save();
+      res.status(400).json({
+        message: result.error || 'Failed to send confirmation message',
+        notOnWhatsApp: Boolean(result.notOnWhatsApp),
+        order: saved,
+      });
+      return;
+    }
+
+    order.confirmation = {
+      ...(order.confirmation?.toObject ? order.confirmation.toObject() : order.confirmation || {}),
+      channel,
+      messageStatus:
+        order.confirmation?.messageStatus === 'confirmed' ? 'confirmed' : 'sent',
+      sentAt: new Date(),
+      providerMessageId: result.providerMessageId,
+      lastMessagePreview: result.payload.bodyText,
+      errorMessage: '',
+    };
+
+    const updatedOrder = await order.save();
+    res.json({
+      order: updatedOrder,
+      deliveryMode: result.deliveryMode,
+      preview: result.payload,
+    });
+  })
+);
+
+// @desc    Simulate customer interactive reply from Admin WhatsApp preview (Admin)
+// @route   POST /api/orders/:id/simulate-reply
+router.post(
+  '/:id/simulate-reply',
+  protect,
+  admin,
+  asyncHandler(async (req, res) => {
+    const { action } = req.body || {};
+    if (!['confirm', 'cancel'].includes(action)) {
+      res.status(400).json({ message: 'Action must be confirm or cancel' });
+      return;
+    }
+
+    const order = await Order.findById(req.params.id).populate('user', 'id name email');
+    if (!order) {
+      res.status(404).json({ message: 'Order not found' });
+      return;
+    }
+
+    const updated = await applyCustomerConfirmationAction(
+      order,
+      action,
+      action === 'confirm' ? 'Confirm my order' : 'Cancel my order'
+    );
+    res.json(updated);
   })
 );
 

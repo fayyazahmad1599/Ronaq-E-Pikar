@@ -39,7 +39,7 @@ const Footer = () => {
                   <RpLogo size={22} color="white" />
                 </div>
                 <div className="logo-text">
-                  <div className="logo-name">RONAQ-E-PIKAR</div>
+                  <div className="logo-name">RONAQ-E-PAIKAR</div>
                   <div className="logo-sub">Clothing</div>
                 </div>
               </div>
@@ -123,7 +123,7 @@ const Footer = () => {
       {/* Compact Bottom Bar */}
       <div className="footer-bottom">
         <div className="container" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
-          <span>© {CURRENT_YEAR} Ronaq-e-Pikar Clothing. All rights reserved.</span>
+          <span>© {CURRENT_YEAR} Ronaq-e-Paikar Clothing. All rights reserved.</span>
           <div className="footer-bottom-links">
             <Link to="/privacy-policy">Privacy Policy</Link>
             <Link to="/shipping-policy">Shipping Policy</Link>

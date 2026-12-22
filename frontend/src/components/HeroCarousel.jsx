@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { FiChevronLeft, FiChevronRight, FiArrowRight } from 'react-icons/fi';
+import { useNavigate } from 'react-router-dom';
+import { FiChevronLeft, FiChevronRight } from 'react-icons/fi';
 import './HeroCarousel.css';
 
 const MODEL_SHOWCASE = [
@@ -57,43 +57,103 @@ const MODEL_SHOWCASE = [
 
 const AUTOPLAY_INTERVAL = 5000;
 const SWIPE_THRESHOLD = 36;
+const STEP_CASCADE_MS = 185;
 
 const HeroCarousel = () => {
   const navigate = useNavigate();
   const count = MODEL_SHOWCASE.length;
   const half = Math.floor(count / 2);
 
-  const [activeIndex, setActiveIndex] = useState(0);
+  // Unbounded virtual index allows deterministic cycle keys so off-stage wraps snap invisibly
+  const [nav, setNav] = useState({ index: 0, target: 0 });
   const [isPaused, setIsPaused] = useState(false);
   const [dragOffset, setDragOffset] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
-  const [viewportWidth, setViewportWidth] = useState(
-    typeof window !== 'undefined' ? window.innerWidth : 1280
-  );
+  const [frameSize, setFrameSize] = useState({
+    width: typeof window !== 'undefined' ? window.innerWidth : 1280,
+    height: 720,
+    isMobile: typeof window !== 'undefined' ? window.innerWidth <= 768 : false,
+  });
 
+  const frameRef = useRef(null);
   const pointerStartX = useRef(0);
   const pointerActive = useRef(false);
   const movedDist = useRef(0);
 
+  const { index: virtualIndex, target: targetIndex } = nav;
+  const activeIndex = ((virtualIndex % count) + count) % count;
+
   useEffect(() => {
-    const onResize = () => setViewportWidth(window.innerWidth);
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
+    const el = frameRef.current;
+    if (!el) return undefined;
+
+    const updateSize = () => {
+      const rect = el.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        setFrameSize({
+          width: rect.width,
+          height: rect.height,
+          isMobile: window.innerWidth <= 768,
+        });
+      }
+    };
+
+    updateSize();
+    const observer =
+      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(updateSize) : null;
+    if (observer) observer.observe(el);
+    window.addEventListener('resize', updateSize);
+
+    return () => {
+      if (observer) observer.disconnect();
+      window.removeEventListener('resize', updateSize);
+    };
+  }, []);
+
+  const stepToTarget = useCallback((nextTarget) => {
+    setNav((prev) => ({
+      target: nextTarget,
+      index:
+        prev.index === nextTarget
+          ? prev.index
+          : prev.index + Math.sign(nextTarget - prev.index),
+    }));
   }, []);
 
   const goNext = useCallback(() => {
-    setActiveIndex((prev) => (prev + 1) % count);
-  }, [count]);
+    setNav((prev) => ({
+      index: prev.index + 1,
+      target: prev.index + 1,
+    }));
+  }, []);
 
   const goPrev = useCallback(() => {
-    setActiveIndex((prev) => (prev - 1 + count) % count);
-  }, [count]);
+    setNav((prev) => ({
+      index: prev.index - 1,
+      target: prev.index - 1,
+    }));
+  }, []);
+
+  // Cascade multi-step jumps (e.g. clicking dot or outer model) one slot at a time
+  useEffect(() => {
+    if (virtualIndex === targetIndex) return undefined;
+    const timer = setTimeout(() => {
+      setNav((prev) => {
+        if (prev.index === prev.target) return prev;
+        return {
+          ...prev,
+          index: prev.index + Math.sign(prev.target - prev.index),
+        };
+      });
+    }, STEP_CASCADE_MS);
+    return () => clearTimeout(timer);
+  }, [virtualIndex, targetIndex]);
 
   useEffect(() => {
-    if (isPaused || isDragging) return undefined;
+    if (isPaused || isDragging || virtualIndex !== targetIndex) return undefined;
     const timer = setInterval(goNext, AUTOPLAY_INTERVAL);
     return () => clearInterval(timer);
-  }, [goNext, isPaused, isDragging]);
+  }, [goNext, isPaused, isDragging, virtualIndex, targetIndex]);
 
   const handlePointerDown = (e) => {
     if (e.target.closest('a, button')) return;
@@ -135,25 +195,39 @@ const HeroCarousel = () => {
     }
   };
 
-  const handleModelClick = (idx, offset, item) => {
+  const handleModelClick = (offset, item) => {
     if (movedDist.current > 8) return;
     if (offset !== 0) {
-      setActiveIndex(idx);
+      stepToTarget(virtualIndex + offset);
     } else {
       navigate(item.link);
     }
   };
 
-  const isMobile = viewportWidth <= 768;
-  const xStep = isMobile
-    ? Math.min(130, Math.max(92, Math.round(viewportWidth * 0.25)))
-    : Math.min(235, Math.max(150, Math.round(viewportWidth * 0.165)));
+  const { width: frameWidth, height: frameHeight, isMobile } = frameSize;
+  const imgAspect = 1640 / 756;
+  const frameAspect = frameWidth / Math.max(1, frameHeight);
+  const bgWidth = frameAspect >= imgAspect ? frameWidth : frameHeight * imgAspect;
+  const bgHeight = frameAspect >= imgAspect ? frameWidth / imgAspect : frameHeight;
+  // Matches CSS object-position: center 14% so starry ceiling stays visible and center head stays below CLOTHING
+  const cropTop = (bgHeight - frameHeight) * 0.14;
+  const boardBottomFromBottom = frameHeight - (bgHeight * 0.344 - cropTop);
+  const baseBottom = isMobile ? 8 : 5;
+  const slotHeight = Math.max(280, Math.round(boardBottomFromBottom - baseBottom - (isMobile ? 4 : 6)));
 
-  const activeModel = MODEL_SHOWCASE[activeIndex];
+  // Position middle pair near fluted columns, outer pair at doorway thresholds, and wing dead-center inside the open side rooms
+  const innerX = isMobile ? frameWidth * 0.26 : bgWidth * 0.195;
+  const outerX = isMobile ? frameWidth * 0.44 : bgWidth * 0.312;
+  const wingX = isMobile ? frameWidth * 0.52 : bgWidth * 0.344;
+
+  const innerLiftY = isMobile ? -26 : -Math.round(frameHeight * 0.062);
+  const outerLiftY = isMobile ? -54 : -Math.round(frameHeight * 0.135);
+  const wingLiftY = isMobile ? -72 : -Math.round(frameHeight * 0.185);
 
   return (
-    <section className="hero-carousel-outer" aria-label="Ronaq-e-Pikar Modeling Room">
+    <section className="hero-carousel-outer" aria-label="Ronaq-e-Paikar Modeling Room">
       <div
+        ref={frameRef}
         className={`hero-carousel-frame modeling-room-frame ${isDragging ? 'is-dragging' : ''}`}
         tabIndex={0}
         onKeyDown={handleKeyDown}
@@ -167,26 +241,15 @@ const HeroCarousel = () => {
         onPointerUp={finishDrag}
         onPointerCancel={finishDrag}
       >
-        {/* Fixed Luxury Modeling Room Background */}
+        {/* Fixed Modern 21:9 Curved Fluted Studio with Starry Dome Ceiling, Open Side Doorways & Backlit Wall Text */}
         <img
-          src="/images/modeling-room-bg.jpg"
-          alt="Ronaq-e-Pikar Modeling Room"
+          src="/images/modeling-room-paikar-plants.jpg?v=2"
+          alt="Ronaq-e-Paikar Clothing Modeling Room"
           className="modeling-room-bg"
           draggable={false}
         />
         <div className="modeling-room-vignette" />
         <div className="modeling-room-spotlight" />
-
-        {/* Top Editorial Title */}
-        <div className="modeling-room-header">
-          <div className="hero-slide-eyebrow">
-            <span className="hero-eyebrow-dot">✦</span>
-            <span>RONAQ-E-PIKAR ATELIER</span>
-          </div>
-          <h1 className="modeling-room-heading">
-            Women&apos;s <span>Couture Runway</span>
-          </h1>
-        </div>
 
         {/* 3D Depth Stage of Standing Female Models */}
         <div className="modeling-stage">
@@ -195,69 +258,94 @@ const HeroCarousel = () => {
             if (offset > half) offset -= count;
             if (offset < -half) offset += count;
 
+            const cycle = Math.round((virtualIndex + offset - idx) / count);
             const absOff = Math.abs(offset);
+            const dir = Math.sign(offset);
             const isCenter = offset === 0;
             const isHiddenWing = absOff >= 3;
 
-            const scale =
-              offset === 0 ? 1 : absOff === 1 ? 0.72 : absOff === 2 ? 0.52 : 0.38;
-            const liftY = isMobile
-              ? offset === 0
+            const baseX =
+              absOff === 0
                 ? 0
                 : absOff === 1
-                ? -22
-                : absOff === 2
-                ? -42
-                : -56
-              : offset === 0
-              ? 0
-              : absOff === 1
-              ? -32
-              : absOff === 2
-              ? -60
-              : -80;
+                  ? dir * innerX
+                  : absOff === 2
+                    ? dir * outerX
+                    : dir * wingX;
 
-            const translateX = offset * xStep + dragOffset * 0.55;
+            const dragFactor = isHiddenWing ? 0.18 : absOff === 2 ? 0.35 : 0.55;
+            const translateX = baseX + dragOffset * dragFactor;
+
+            const scale = isMobile
+              ? absOff === 0
+                ? 1.04
+                : absOff === 1
+                  ? 0.74
+                  : absOff === 2
+                    ? 0.54
+                    : 0.38
+              : absOff === 0
+                ? 1.05
+                : absOff === 1
+                  ? 0.78
+                  : absOff === 2
+                    ? 0.58
+                    : 0.38;
+
+            const liftY =
+              absOff === 0
+                ? 0
+                : absOff === 1
+                  ? innerLiftY
+                  : absOff === 2
+                    ? outerLiftY
+                    : wingLiftY;
+
+            const yawDeg = isMobile ? offset * -3.5 : offset * -5;
             const brightness =
-              offset === 0 ? 1.04 : absOff === 1 ? 0.84 : absOff === 2 ? 0.66 : 0.45;
+              absOff === 0 ? 1.02 : absOff === 1 ? 0.96 : absOff === 2 ? 0.9 : 0.8;
             const opacity =
-              offset === 0 ? 1 : absOff === 1 ? 0.95 : absOff === 2 ? 0.8 : 0;
+              absOff === 0 ? 1 : absOff === 1 ? 0.98 : absOff === 2 ? 0.95 : 0;
             const zIndex = 20 - absOff * 4;
 
             return (
               <div
-                key={model.id}
-                className={`runway-model-slot ${isCenter ? 'is-center' : ''} ${
-                  isHiddenWing ? 'is-wing' : ''
-                }`}
+                key={`${model.id}-${cycle}`}
+                className={`runway-model-slot ${isCenter ? 'is-center' : ''} ${isHiddenWing ? 'is-wing' : ''
+                  }`}
                 style={{
-                  transform: `translate3d(${translateX.toFixed(1)}px, ${liftY}px, 0) scale(${scale})`,
+                  bottom: `${baseBottom}px`,
+                  height: `${slotHeight}px`,
+                  transform: `translate3d(${translateX.toFixed(1)}px, ${liftY.toFixed(1)}px, 0) rotateY(${yawDeg.toFixed(1)}deg) scale(${scale})`,
                   zIndex,
                   opacity,
                   filter: `brightness(${brightness})`,
                   transition: isDragging
                     ? 'opacity 0.35s ease, filter 0.35s ease'
-                    : 'transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease, filter 0.5s ease',
+                    : 'transform 0.85s cubic-bezier(0.28, 0.08, 0.22, 1), opacity 0.68s ease-in-out, filter 0.68s ease',
                 }}
-                onClick={() => handleModelClick(idx, offset, model)}
+                onClick={() => handleModelClick(offset, model)}
                 role="button"
                 tabIndex={isHiddenWing ? -1 : 0}
                 aria-label={`${model.title} — ${isCenter ? 'Shop collection' : 'Bring to center'}`}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
-                    handleModelClick(idx, offset, model);
+                    handleModelClick(offset, model);
                   }
                 }}
               >
                 <div className="runway-model-figure">
+                  <div className="runway-floor-shadow" />
+                  <div className="runway-contact-shadow" />
                   <img
                     src={model.image}
                     alt={model.title}
                     className="runway-model-img"
+                    loading="eager"
+                    decoding="async"
                     draggable={false}
                   />
-                  <div className="runway-floor-shadow" />
                 </div>
               </div>
             );
@@ -282,35 +370,6 @@ const HeroCarousel = () => {
         >
           <FiChevronRight size={20} />
         </button>
-
-        {/* Bottom Spotlight Bar: Active Model Info + CTA + Pagination Dots */}
-        <div className="modeling-bottom-bar">
-          <div className="modeling-active-meta">
-            <span className="modeling-active-tag">{activeModel.tag}</span>
-            <span className="modeling-active-title">{activeModel.title}</span>
-          </div>
-
-          <div className="modeling-bottom-controls">
-            <div className="hero-pagination" role="tablist" aria-label="Model selector">
-              {MODEL_SHOWCASE.map((m, idx) => (
-                <button
-                  key={m.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={idx === activeIndex}
-                  aria-label={`Select ${m.title}`}
-                  className={`hero-dot ${idx === activeIndex ? 'is-active' : ''}`}
-                  onClick={() => setActiveIndex(idx)}
-                />
-              ))}
-            </div>
-
-            <Link to={activeModel.link} className="hero-slide-btn hero-slide-btn-primary modeling-cta-btn">
-              <span>Explore Look</span>
-              <FiArrowRight size={15} />
-            </Link>
-          </div>
-        </div>
       </div>
     </section>
   );

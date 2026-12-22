@@ -68,7 +68,7 @@ router.post(
       return;
     }
     await Newsletter.create({ email: normalized });
-    res.status(201).json({ message: 'Subscribed to Ronaq-e-Pikar newsletter!' });
+    res.status(201).json({ message: 'Subscribed to Ronaq-e-Paikar newsletter!' });
   })
 );
 

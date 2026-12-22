@@ -140,7 +140,7 @@ const HangingClothesline = ({ products = [] }) => {
       <div className="clothesline-brand-header">
         <span className="brand-header-eyebrow">✦ Exclusive Attire ✦</span>
         <h2 className="brand-header-title">
-          Ronaq-e-Pikar <em>Collection</em>
+          Ronaq-e-Paikar <em>Collection</em>
         </h2>
       </div>
 

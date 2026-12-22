@@ -59,7 +59,7 @@ const LoginPage = () => {
           </div>
           <h2>Welcome Back</h2>
           <p>
-            Sign in to your Ronaq-e-Pikar account to access your orders,
+            Sign in to your Ronaq-e-Paikar account to access your orders,
             wishlist, and exclusive member benefits.
           </p>
           <div style={{ marginTop: 40, display: 'flex', gap: 24, justifyContent: 'center' }}>

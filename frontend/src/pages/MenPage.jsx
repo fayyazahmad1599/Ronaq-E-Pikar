@@ -48,7 +48,7 @@ const MenPage = () => {
           <div className="men-simple-media">
             <img
               src="/images/hero-slide-3.jpg"
-              alt="Ronaq-e-Pikar Menswear"
+              alt="Ronaq-e-Paikar Menswear"
               className="men-simple-img"
             />
             <div className="men-simple-scrim" />

@@ -22,6 +22,7 @@ import ProfilePage from './pages/ProfilePage';
 import AdminPage from './pages/AdminPage';
 import AboutPage, { ContactPage } from './pages/AboutPage';
 import OrderDetailPage from './pages/OrderDetailPage';
+import ConfirmOrderPage from './pages/ConfirmOrderPage';
 import PolicyPage from './pages/PolicyPage';
 
 // Layout wrapper
@@ -69,6 +70,7 @@ const App = () => {
           <Route path="/product/:id" element={<MainLayout><ProductDetailPage /></MainLayout>} />
           <Route path="/checkout" element={<MainLayout><CheckoutPage /></MainLayout>} />
           <Route path="/order/:id" element={<MainLayout><OrderDetailPage /></MainLayout>} />
+          <Route path="/confirm-order/:id" element={<MainLayout><ConfirmOrderPage /></MainLayout>} />
           <Route path="/profile" element={<MainLayout><ProfilePage /></MainLayout>} />
           <Route path="/orders" element={<MainLayout><ProfilePage initialTab="orders" /></MainLayout>} />
           <Route path="/wishlist" element={<MainLayout><ProfilePage initialTab="wishlist" /></MainLayout>} />

@@ -78,7 +78,7 @@ const ProfilePage = ({ initialTab = 'profile' }) => {
   };
 
   const statusClass = {
-    Pending: 'status-pending', Processing: 'status-processing',
+    Pending: 'status-pending', Confirmed: 'status-confirmed', Processing: 'status-processing',
     Shipped: 'status-shipped', Delivered: 'status-delivered', Cancelled: 'status-cancelled',
   };
 

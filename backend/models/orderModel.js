@@ -45,8 +45,27 @@ const orderSchema = new mongoose.Schema(
     deliveredAt: { type: Date },
     status: {
       type: String,
-      enum: ['Pending', 'Processing', 'Shipped', 'Delivered', 'Cancelled'],
+      enum: ['Pending', 'Confirmed', 'Processing', 'Shipped', 'Delivered', 'Cancelled'],
       default: 'Pending',
+    },
+    confirmation: {
+      phoneE164: { type: String },
+      hasWhatsApp: { type: Boolean, default: false },
+      whatsappChecked: { type: Boolean, default: false },
+      checkSource: { type: String, default: 'number-format' },
+      channel: { type: String, enum: ['none', 'whatsapp', 'sms'], default: 'none' },
+      messageStatus: {
+        type: String,
+        enum: ['not_sent', 'sent', 'delivered', 'confirmed', 'cancelled', 'failed'],
+        default: 'not_sent',
+      },
+      sentAt: { type: Date },
+      respondedAt: { type: Date },
+      customerReply: { type: String },
+      confirmToken: { type: String },
+      providerMessageId: { type: String },
+      lastMessagePreview: { type: String },
+      errorMessage: { type: String },
     },
   },
   { timestamps: true }

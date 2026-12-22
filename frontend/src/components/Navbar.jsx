@@ -95,7 +95,7 @@ const Navbar = () => {
               <RpLogo size={28} color="white" />
             </div>
             <div className="logo-text">
-              <div className="logo-name">RONAQ-E-PIKAR</div>
+              <div className="logo-name">RONAQ-E-PAIKAR</div>
               <div className="logo-sub">Clothing</div>
             </div>
           </Link>
@@ -226,7 +226,7 @@ const Navbar = () => {
                 <RpLogo size={24} color="white" />
               </div>
               <div className="logo-text">
-                <div className="logo-name" style={{ color: 'white' }}>RONAQ-E-PIKAR</div>
+                <div className="logo-name" style={{ color: 'white' }}>RONAQ-E-PAIKAR</div>
                 <div className="logo-sub">Clothing</div>
               </div>
             </div>

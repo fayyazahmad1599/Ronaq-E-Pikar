@@ -19,7 +19,15 @@ import {
   FiCalendar,
   FiUserCheck,
   FiActivity,
+  FiMessageSquare,
+  FiRefreshCw,
+  FiExternalLink,
+  FiCopy,
+  FiX,
+  FiCornerDownLeft,
+  FiCheckCircle,
 } from 'react-icons/fi';
+import { FaWhatsapp } from 'react-icons/fa';
 
 const EMPTY_PRODUCT = {
   name: '',
@@ -59,6 +67,10 @@ const AdminPage = () => {
   const [showProductForm, setShowProductForm] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [productForm, setProductForm] = useState(EMPTY_PRODUCT);
+  const [sendingOrderId, setSendingOrderId] = useState(null);
+  const [checkingOrderId, setCheckingOrderId] = useState(null);
+  const [waModal, setWaModal] = useState(null);
+  const [simulatingReply, setSimulatingReply] = useState(false);
 
   const fetchData = useCallback(async () => {
     setLoading(true);
@@ -98,6 +110,22 @@ const AdminPage = () => {
     }
     fetchData();
   }, [activeTab, userInfo, navigate, fetchData]);
+
+  // Poll orders every 5s while on orders/dashboard so customer WhatsApp confirmations show live
+  useEffect(() => {
+    if (!userInfo?.isAdmin || (activeTab !== 'orders' && activeTab !== 'dashboard')) {
+      return undefined;
+    }
+    const timer = setInterval(async () => {
+      try {
+        const { data } = await API.get('/orders');
+        setOrders(data || []);
+      } catch {
+        // silent background poll
+      }
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [activeTab, userInfo]);
 
   const handleImageUpload = async (e) => {
     const file = e.target.files?.[0];
@@ -203,6 +231,73 @@ const AdminPage = () => {
     }
   };
 
+  const handleSendConfirmation = async (order) => {
+    setSendingOrderId(order._id);
+    try {
+      const { data } = await API.post(`/orders/${order._id}/send-confirmation`, {});
+      setOrders((prev) => prev.map((o) => (o._id === order._id ? data.order : o)));
+      setWaModal({
+        order: data.order,
+        preview: data.preview,
+        deliveryMode: data.deliveryMode,
+      });
+      if (data.deliveryMode === 'whatsapp-cloud-api' || data.deliveryMode === 'twilio-whatsapp') {
+        toast.success('WhatsApp confirmation message sent to customer!');
+      } else if (data.deliveryMode === 'twilio-sms') {
+        toast.success('SMS confirmation sent to customer!');
+      } else {
+        toast.success('Confirmation message ready — preview opened!');
+      }
+    } catch (err) {
+      if (err.response?.data?.order) {
+        setOrders((prev) =>
+          prev.map((o) => (o._id === order._id ? err.response.data.order : o))
+        );
+      }
+      toast.error(err.response?.data?.message || 'Failed to send confirmation');
+    } finally {
+      setSendingOrderId(null);
+    }
+  };
+
+  const handleToggleWhatsApp = async (order) => {
+    setCheckingOrderId(order._id);
+    try {
+      const nextVal = !order.confirmation?.hasWhatsApp;
+      const { data } = await API.post(`/orders/${order._id}/check-whatsapp`, {
+        hasWhatsApp: nextVal,
+      });
+      setOrders((prev) => prev.map((o) => (o._id === order._id ? data : o)));
+      toast.success(
+        data.confirmation?.hasWhatsApp
+          ? 'Marked as WhatsApp available'
+          : 'Marked as Non-WhatsApp (SMS fallback)'
+      );
+    } catch {
+      toast.error('Failed to update WhatsApp status');
+    } finally {
+      setCheckingOrderId(null);
+    }
+  };
+
+  const handleSimulateCustomerReply = async (orderId, action) => {
+    setSimulatingReply(true);
+    try {
+      const { data } = await API.post(`/orders/${orderId}/simulate-reply`, { action });
+      setOrders((prev) => prev.map((o) => (o._id === orderId ? data : o)));
+      setWaModal((prev) => (prev ? { ...prev, order: data } : prev));
+      toast.success(
+        action === 'confirm'
+          ? 'Customer confirmed order — Admin Panel updated!'
+          : 'Customer cancelled order — Admin Panel updated!'
+      );
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to apply reply');
+    } finally {
+      setSimulatingReply(false);
+    }
+  };
+
   const handleMarkOrderPaid = async (orderId) => {
     try {
       const { data } = await API.put(`/orders/${orderId}/pay`, { status: 'Verified by Admin' });
@@ -226,10 +321,118 @@ const AdminPage = () => {
   const totalRevenue = orders.filter((o) => o.isPaid).reduce((sum, o) => sum + o.totalPrice, 0);
   const statusClass = {
     Pending: 'status-pending',
+    Confirmed: 'status-confirmed',
     Processing: 'status-processing',
     Shipped: 'status-shipped',
     Delivered: 'status-delivered',
     Cancelled: 'status-cancelled',
+  };
+
+  const renderChannelIndicator = (order) => {
+    const hasWA = order.confirmation?.hasWhatsApp;
+    const phone = order.confirmation?.phoneE164 || order.shippingAddress?.phone || 'N/A';
+    return (
+      <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+        <span
+          title={hasWA ? 'WhatsApp registered on this number' : 'No WhatsApp on this number — SMS fallback'}
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 4,
+            padding: '2px 7px',
+            borderRadius: 999,
+            fontSize: 11,
+            fontWeight: 600,
+            background: hasWA ? 'rgba(37, 211, 102, 0.14)' : 'rgba(15, 35, 66, 0.08)',
+            color: hasWA ? '#15803d' : '#0f2342',
+            border: `1px solid ${hasWA ? 'rgba(37, 211, 102, 0.4)' : 'rgba(15, 35, 66, 0.2)'}`,
+          }}
+        >
+          {hasWA ? <FaWhatsapp size={13} color="#16a34a" /> : <FiMessageSquare size={12} color="#0f2342" />}
+          {phone}
+        </span>
+        <button
+          type="button"
+          onClick={() => handleToggleWhatsApp(order)}
+          disabled={checkingOrderId === order._id}
+          title="Switch WhatsApp / SMS icon"
+          style={{
+            padding: 4,
+            borderRadius: 6,
+            color: 'var(--text-muted)',
+            background: '#f1f5f9',
+            display: 'inline-flex',
+            alignItems: 'center',
+          }}
+        >
+          <FiRefreshCw size={11} />
+        </button>
+      </div>
+    );
+  };
+
+  const renderConfirmAction = (order) => {
+    const hasWA = order.confirmation?.hasWhatsApp;
+    const msgStatus = order.confirmation?.messageStatus || 'not_sent';
+    const isBusy = sendingOrderId === order._id;
+
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 5, alignItems: 'flex-start' }}>
+        <button
+          type="button"
+          disabled={isBusy}
+          onClick={() => handleSendConfirmation(order)}
+          className="btn btn-sm"
+          style={{
+            padding: '5px 10px',
+            fontSize: 11.5,
+            fontWeight: 600,
+            borderRadius: 8,
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 5,
+            background: hasWA ? '#16a34a' : '#0f2342',
+            color: '#ffffff',
+            border: 'none',
+          }}
+        >
+          {hasWA ? <FaWhatsapp size={14} /> : <FiMessageSquare size={13} />}
+          {isBusy
+            ? 'Sending...'
+            : msgStatus === 'not_sent'
+            ? hasWA
+              ? 'WhatsApp Confirm'
+              : 'SMS Confirm'
+            : 'View / Resend'}
+        </button>
+        <span
+          style={{
+            fontSize: 10.5,
+            fontWeight: 600,
+            color:
+              msgStatus === 'confirmed'
+                ? '#047857'
+                : msgStatus === 'cancelled'
+                ? '#dc2626'
+                : msgStatus === 'sent'
+                ? '#b45309'
+                : '#64748b',
+          }}
+        >
+          {msgStatus === 'confirmed'
+            ? '✅ Confirmed by customer'
+            : msgStatus === 'cancelled'
+            ? '❌ Cancelled by customer'
+            : msgStatus === 'sent'
+            ? '⏳ Sent · Awaiting reply'
+            : msgStatus === 'failed'
+            ? '⚠️ Delivery failed'
+            : hasWA
+            ? 'WhatsApp ready'
+            : 'SMS only (no WhatsApp)'}
+        </span>
+      </div>
+    );
   };
 
   const navLinks = [
@@ -251,7 +454,7 @@ const AdminPage = () => {
               <RpLogo size={24} color="white" />
             </div>
             <div>
-              <div className="logo-name" style={{ color: 'white', fontSize: 13 }}>RONAQ-E-PIKAR</div>
+              <div className="logo-name" style={{ color: 'white', fontSize: 13 }}>RONAQ-E-PAIKAR</div>
               <div style={{ fontSize: 10, color: '#bfdbfe', letterSpacing: 2 }}>ADMIN PANEL</div>
             </div>
           </div>
@@ -321,10 +524,18 @@ const AdminPage = () => {
                     {orders.slice(0, 5).map((order) => (
                       <tr key={order._id}>
                         <td><Link to={`/order/${order._id}`} style={{ color: 'var(--gold)' }}>#{order._id.slice(-8).toUpperCase()}</Link></td>
-                        <td>{order.user?.name || 'N/A'}</td>
+                        <td>
+                          <div>{order.shippingAddress?.fullName || order.user?.name || 'N/A'}</div>
+                          <div style={{ marginTop: 4 }}>{renderChannelIndicator(order)}</div>
+                        </td>
                         <td>Rs. {order.totalPrice?.toLocaleString()}</td>
                         <td>{order.paymentMethod} {order.isPaid ? '✅' : '⏳'}</td>
-                        <td><span className={`order-status-badge ${statusClass[order.status]}`}>{order.status}</span></td>
+                        <td>
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: 6, alignItems: 'flex-start' }}>
+                            <span className={`order-status-badge ${statusClass[order.status]}`}>{order.status}</span>
+                            {renderConfirmAction(order)}
+                          </div>
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -444,24 +655,44 @@ const AdminPage = () => {
           <>
             <div className="admin-header">
               <h1 className="admin-title">Orders ({orders.length})</h1>
+              <span style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>
+                Auto-syncs every 5s when customers confirm on WhatsApp or SMS
+              </span>
             </div>
             <div className="data-table">
               <table>
-                <thead><tr><th>Order ID</th><th>Customer</th><th>Date</th><th>Amount</th><th>Payment</th><th>Status</th><th>Actions</th></tr></thead>
+                <thead>
+                  <tr>
+                    <th>Order ID</th>
+                    <th>Customer & Phone</th>
+                    <th>Date</th>
+                    <th>Amount</th>
+                    <th>Payment</th>
+                    <th>Status</th>
+                    <th>Confirmation</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
                 <tbody>
                   {orders.map((order) => (
                     <tr key={order._id}>
                       <td><Link to={`/order/${order._id}`} style={{ color: 'var(--gold)' }}>#{order._id.slice(-8).toUpperCase()}</Link></td>
-                      <td>{order.user?.name}</td>
+                      <td>
+                        <div style={{ fontWeight: 500, marginBottom: 4 }}>
+                          {order.shippingAddress?.fullName || order.user?.name || 'N/A'}
+                        </div>
+                        {renderChannelIndicator(order)}
+                      </td>
                       <td>{new Date(order.createdAt).toLocaleDateString()}</td>
                       <td>Rs. {order.totalPrice?.toLocaleString()}</td>
                       <td>
-                        <div>{order.paymentMethod} · {order.isPaid ? <span style={{ color: '#34d399' }}>Paid</span> : <span style={{ color: 'var(--gold)' }}>Unpaid</span>}</div>
+                        <div>{order.paymentMethod} · {order.isPaid ? <span style={{ color: '#059669' }}>Paid</span> : <span style={{ color: 'var(--gold)' }}>Unpaid</span>}</div>
                         {order.paymentResult?.transactionId && (
                           <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>TID: {order.paymentResult.transactionId}</div>
                         )}
                       </td>
                       <td><span className={`order-status-badge ${statusClass[order.status]}`}>{order.status}</span></td>
+                      <td>{renderConfirmAction(order)}</td>
                       <td>
                         <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
                           <select
@@ -470,7 +701,7 @@ const AdminPage = () => {
                             onChange={(e) => handleUpdateOrderStatus(order._id, e.target.value)}
                             style={{ padding: '6px 10px', fontSize: 12 }}
                           >
-                            {['Pending', 'Processing', 'Shipped', 'Delivered', 'Cancelled'].map((s) => <option key={s}>{s}</option>)}
+                            {['Pending', 'Confirmed', 'Processing', 'Shipped', 'Delivered', 'Cancelled'].map((s) => <option key={s}>{s}</option>)}
                           </select>
                           {!order.isPaid && (
                             <button
@@ -629,6 +860,269 @@ const AdminPage = () => {
           </>
         )}
       </div>
+
+      {/* WhatsApp / SMS Ronaq-e-Pikar Order Confirmation Preview Modal */}
+      {waModal && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(9, 23, 46, 0.6)',
+            backdropFilter: 'blur(4px)',
+            zIndex: 9999,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: 16,
+          }}
+          onClick={() => setWaModal(null)}
+        >
+          <div
+            style={{
+              width: 'min(420px, 100%)',
+              background: '#efeae2',
+              borderRadius: 18,
+              overflow: 'hidden',
+              boxShadow: '0 24px 60px rgba(0,0,0,0.35)',
+              border: '1px solid rgba(255,255,255,0.2)',
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* WhatsApp Header */}
+            <div
+              style={{
+                background: '#ffffff',
+                padding: '12px 16px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                borderBottom: '1px solid #e2e8f0',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <img
+                  src="/images/logo.png"
+                  alt="Ronaq-e-Paikar Clothing"
+                  style={{ width: 34, height: 34, borderRadius: '50%', objectFit: 'cover', border: '1px solid #cbd5e1' }}
+                />
+                <div>
+                  <div style={{ fontWeight: 700, fontSize: 14, color: '#0f2342' }}>
+                    Ronaq-e-Paikar Clothing
+                  </div>
+                  <div style={{ fontSize: 11, color: '#64748b' }}>
+                    Official Business Account · Pakistan
+                  </div>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setWaModal(null)}
+                style={{ padding: 6, color: '#475569', borderRadius: 8 }}
+                aria-label="Close modal"
+              >
+                <FiX size={18} />
+              </button>
+            </div>
+
+            {/* Chat Body */}
+            <div style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
+              {/* Brand Card Header inside Chat */}
+              <div
+                style={{
+                  background: '#ffffff',
+                  borderRadius: 14,
+                  padding: '14px 16px',
+                  textAlign: 'center',
+                  boxShadow: '0 1px 2px rgba(0,0,0,0.08)',
+                }}
+              >
+                <img
+                  src="/images/logo.png"
+                  alt="Ronaq-e-Paikar"
+                  style={{ width: 54, height: 54, objectFit: 'contain', margin: '0 auto 6px' }}
+                />
+                <div style={{ fontWeight: 700, fontSize: 14, color: '#0f2342' }}>Ronaq-e-Paikar Clothing</div>
+                <div style={{ fontSize: 11.5, color: '#64748b' }}>
+                  Phone number from Pakistan · Couture &amp; Pret
+                </div>
+              </div>
+
+              {/* Interactive Message Bubble */}
+              <div
+                style={{
+                  maxWidth: '90%',
+                  background: '#ffffff',
+                  borderRadius: 12,
+                  overflow: 'hidden',
+                  boxShadow: '0 1px 2px rgba(0,0,0,0.1)',
+                }}
+              >
+                <div style={{ padding: '12px 14px 8px', fontSize: 13.5, color: '#111827', whiteSpace: 'pre-line', lineHeight: 1.48 }}>
+                  {waModal.preview?.bodyText}
+                  <div style={{ textAlign: 'right', fontSize: 10.5, color: '#6b7280', marginTop: 4 }}>
+                    {waModal.order.confirmation?.sentAt
+                      ? new Date(waModal.order.confirmation.sentAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                      : 'Just now'}
+                  </div>
+                </div>
+
+                <div style={{ borderTop: '1px solid #e5e7eb' }}>
+                  <button
+                    type="button"
+                    disabled={simulatingReply || waModal.order.confirmation?.messageStatus === 'confirmed'}
+                    onClick={() => handleSimulateCustomerReply(waModal.order._id, 'confirm')}
+                    style={{
+                      width: '100%',
+                      padding: '10px 12px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: 7,
+                      fontSize: 13.5,
+                      fontWeight: 600,
+                      color:
+                        waModal.order.confirmation?.messageStatus === 'confirmed'
+                          ? '#9ca3af'
+                          : '#047857',
+                      borderBottom: '1px solid #e5e7eb',
+                      background: '#ffffff',
+                    }}
+                  >
+                    <FiCornerDownLeft size={14} /> Confirm my order
+                  </button>
+                  <button
+                    type="button"
+                    disabled={simulatingReply || waModal.order.confirmation?.messageStatus === 'cancelled'}
+                    onClick={() => handleSimulateCustomerReply(waModal.order._id, 'cancel')}
+                    style={{
+                      width: '100%',
+                      padding: '10px 12px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: 7,
+                      fontSize: 13.5,
+                      fontWeight: 600,
+                      color:
+                        waModal.order.confirmation?.messageStatus === 'cancelled'
+                          ? '#9ca3af'
+                          : '#047857',
+                      background: '#ffffff',
+                    }}
+                  >
+                    <FiCornerDownLeft size={14} /> Cancel my order
+                  </button>
+                </div>
+              </div>
+
+              {/* Outgoing Customer Reply Bubble once Confirmed / Cancelled */}
+              {(waModal.order.confirmation?.messageStatus === 'confirmed' ||
+                waModal.order.confirmation?.messageStatus === 'cancelled') && (
+                <div
+                  style={{
+                    alignSelf: 'flex-end',
+                    maxWidth: '82%',
+                    background: '#d9fdd3',
+                    borderRadius: 12,
+                    padding: '8px 12px',
+                    boxShadow: '0 1px 2px rgba(0,0,0,0.1)',
+                    fontSize: 13,
+                    color: '#111827',
+                  }}
+                >
+                  <div
+                    style={{
+                      borderLeft: '3px solid #0f2342',
+                      paddingLeft: 8,
+                      marginBottom: 6,
+                      fontSize: 11.5,
+                      color: '#374151',
+                    }}
+                  >
+                    <div style={{ fontWeight: 700, color: '#0f2342' }}>Ronaq-e-Paikar Clothing</div>
+                    <div>Assalam o Alaikum {waModal.preview?.customerName}! We&apos;ve received your order #{waModal.preview?.shortId}...</div>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+                    <span style={{ fontWeight: 500 }}>
+                      {waModal.order.confirmation?.customerReply || 'Confirm my order'}
+                    </span>
+                    <span style={{ fontSize: 10, color: '#0284c7', display: 'inline-flex', alignItems: 'center', gap: 2 }}>
+                      <FiCheckCircle size={11} />
+                      {waModal.order.confirmation?.respondedAt
+                        ? new Date(waModal.order.confirmation.respondedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                        : 'Just now'}
+                    </span>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Footer Controls */}
+            <div
+              style={{
+                background: '#ffffff',
+                padding: '12px 14px',
+                borderTop: '1px solid #e2e8f0',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 8,
+              }}
+            >
+              <div style={{ fontSize: 11, color: '#64748b', textAlign: 'center' }}>
+                {waModal.deliveryMode === 'preview'
+                  ? 'Tap "Confirm my order" above to test live Admin Panel update, or send via WhatsApp Web:'
+                  : `Delivered via ${waModal.deliveryMode}`}
+              </div>
+              <div style={{ display: 'flex', gap: 8 }}>
+                {waModal.preview?.whatsappDeepLink && (
+                  <a
+                    href={waModal.preview.whatsappDeepLink}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="btn btn-sm"
+                    style={{
+                      flex: 1,
+                      justifyContent: 'center',
+                      background: '#16a34a',
+                      color: '#ffffff',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 6,
+                      fontSize: 12,
+                      padding: '8px 10px',
+                      borderRadius: 8,
+                    }}
+                  >
+                    <FaWhatsapp size={14} /> Open WhatsApp <FiExternalLink size={12} />
+                  </a>
+                )}
+                {waModal.preview?.confirmUrl && (
+                  <button
+                    type="button"
+                    className="btn btn-outline btn-sm"
+                    style={{
+                      flex: 1,
+                      justifyContent: 'center',
+                      fontSize: 12,
+                      padding: '8px 10px',
+                      borderRadius: 8,
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 6,
+                    }}
+                    onClick={() => {
+                      navigator.clipboard?.writeText(waModal.preview.confirmUrl);
+                      toast.success('Customer confirmation link copied!');
+                    }}
+                  >
+                    <FiCopy size={13} /> Copy Confirm Link
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

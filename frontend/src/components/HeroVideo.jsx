@@ -70,7 +70,7 @@ const HeroVideo = () => {
         </div>
 
         <h1 className="hero-video-title">
-          Ronaq-e-Pikar <span className="hero-title-accent">Collection</span>
+          Ronaq-e-Paikar <span className="hero-title-accent">Collection</span>
         </h1>
 
         <p className="hero-video-subtitle">

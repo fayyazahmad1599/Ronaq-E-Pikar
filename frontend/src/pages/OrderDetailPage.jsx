@@ -6,16 +6,16 @@ import toast from 'react-hot-toast';
 import { FiCheckCircle, FiTruck, FiCreditCard, FiMapPin, FiPrinter, FiArrowLeft, FiLock } from 'react-icons/fi';
 import { getProductImage } from '../utils/imageHelper';
 
-const STEPS = ['Pending', 'Processing', 'Shipped', 'Delivered'];
+const STEPS = ['Pending', 'Confirmed', 'Processing', 'Shipped', 'Delivered'];
 
 const STORE_WALLETS = {
   EasyPaisa: {
     number: import.meta.env.VITE_EASYPAISA_NUMBER || '0300-1234567',
-    title: import.meta.env.VITE_ACCOUNT_TITLE || 'Ronaq-e-Pikar Clothing',
+    title: import.meta.env.VITE_ACCOUNT_TITLE || 'Ronaq-e-Paikar Clothing',
   },
   JazzCash: {
     number: import.meta.env.VITE_JAZZCASH_NUMBER || '0300-1234567',
-    title: import.meta.env.VITE_ACCOUNT_TITLE || 'Ronaq-e-Pikar Clothing',
+    title: import.meta.env.VITE_ACCOUNT_TITLE || 'Ronaq-e-Paikar Clothing',
   },
 };
 
