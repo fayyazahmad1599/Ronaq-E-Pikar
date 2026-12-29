@@ -1,28 +1,145 @@
-import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useRef, useMemo, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   FiArrowRight,
   FiChevronLeft,
   FiChevronRight,
-  FiGrid,
-  FiColumns,
 } from 'react-icons/fi';
-import ProductCard from './ProductCard';
 import { getProductPricing } from '../utils/priceHelper';
 import './LuxuryWardrobe.css';
 
-const WOMEN_ALMARI_DRESSES = [
-  '/images/almari-bridal-dress-v2.png',
-  '/images/almari-navy-dress.png',
-  '/images/almari-bridal-emerald.png',
-  '/images/almari-women-plum.png',
-  '/images/almari-bridal-sapphire.png',
-  '/images/almari-women-emerald.png',
-  '/images/almari-bridal-rose.png',
-  '/images/almari-women-teal.png',
-  '/images/almari-bridal-plum.png',
-  '/images/almari-women-black.png',
+const ALMARI_DRESS_CATALOG = [
+  { almariImg: '/images/almari-bridal-dress-v2.png', modelImg: '/images/runway-model-1.png', modelFilter: 'none' },
+  { almariImg: '/images/almari-navy-dress.png', modelImg: '/images/runway-model-6.png', modelFilter: 'none' },
+  { almariImg: '/images/almari-bridal-emerald.png', modelImg: '/images/runway-model-3.png', modelFilter: 'none' },
+  { almariImg: '/images/almari-women-plum.png', modelImg: '/images/runway-model-7.png', modelFilter: 'hue-rotate(-36deg) saturate(1.08)' },
+  { almariImg: '/images/almari-bridal-sapphire.png', modelImg: '/images/runway-model-1.png', modelFilter: 'hue-rotate(210deg) saturate(1.06)' },
+  { almariImg: '/images/almari-women-emerald.png', modelImg: '/images/runway-model-3.png', modelFilter: 'none' },
+  { almariImg: '/images/almari-bridal-rose.png', modelImg: '/images/runway-model-4.png', modelFilter: 'none' },
+  { almariImg: '/images/almari-women-teal.png', modelImg: '/images/runway-model-3.png', modelFilter: 'hue-rotate(28deg) saturate(1.04)' },
+  { almariImg: '/images/almari-bridal-plum.png', modelImg: '/images/runway-model-1.png', modelFilter: 'hue-rotate(-44deg) saturate(1.05)' },
+  { almariImg: '/images/almari-women-black.png', modelImg: '/images/runway-model-5.png', modelFilter: 'none' },
 ];
+
+const DEFAULT_CENTER_MODEL = '/images/runway-model-4.png';
+
+// Exact 3D perspective coordinates along the curved brass rods (starry-dome 16:9 showroom)
+const LEFT_RACK_SLOTS = [
+  { left: '4.2%',  top: '36.2%', height: '47.5%', width: '7.6%', zIndex: 14 },
+  { left: '9.8%',  top: '37.4%', height: '45.0%', width: '7.2%', zIndex: 13 },
+  { left: '15.3%', top: '38.5%', height: '42.8%', width: '6.9%', zIndex: 12 },
+  { left: '20.7%', top: '39.4%', height: '40.6%', width: '6.6%', zIndex: 11 },
+  { left: '26.0%', top: '40.2%', height: '38.6%', width: '6.3%', zIndex: 10 },
+  { left: '31.2%', top: '40.8%', height: '36.8%', width: '6.0%', zIndex: 9 },
+  { left: '36.3%', top: '41.3%', height: '35.2%', width: '5.8%', zIndex: 8 },
+];
+
+const RIGHT_RACK_SLOTS = [
+  { left: '57.9%', top: '41.3%', height: '35.2%', width: '5.8%', zIndex: 8 },
+  { left: '62.8%', top: '40.8%', height: '36.8%', width: '6.0%', zIndex: 9 },
+  { left: '67.7%', top: '40.2%', height: '38.6%', width: '6.3%', zIndex: 10 },
+  { left: '72.7%', top: '39.4%', height: '40.6%', width: '6.6%', zIndex: 11 },
+  { left: '77.8%', top: '38.5%', height: '42.8%', width: '6.9%', zIndex: 12 },
+  { left: '83.0%', top: '37.4%', height: '45.0%', width: '7.2%', zIndex: 13 },
+  { left: '88.2%', top: '36.2%', height: '47.5%', width: '7.6%', zIndex: 14 },
+];
+
+const renderRackSlot = ({
+  product,
+  slot,
+  dressKey,
+  idx,
+  side,
+  isFront,
+  onClick,
+  onPointerEnter,
+  onNavigate,
+}) => {
+  const almariImg = product._almariImg || ALMARI_DRESS_CATALOG[0].almariImg;
+  const swayVariant = `sway-var-${(idx % 5) + 1}`;
+  const { currentPrice } = getProductPricing(product);
+
+  return (
+    <div
+      key={dressKey}
+      className={`wardrobe-item-hanger ${swayVariant} ${isFront ? 'is-front' : ''}`}
+      style={{
+        left: slot.left,
+        top: slot.top,
+        height: slot.height,
+        width: slot.width,
+        zIndex: isFront ? 40 : slot.zIndex,
+      }}
+      onClick={(e) => onClick(product, dressKey, almariImg, e)}
+      onPointerEnter={(e) => onPointerEnter(dressKey, e)}
+      title={product.name}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') onClick(product, dressKey, almariImg, e);
+      }}
+    >
+      <svg
+        className="almari-real-hook-svg"
+        viewBox="0 0 22 26"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id={`hookGrad-${side}-${idx}`} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#fef3c7" />
+            <stop offset="45%" stopColor="#d4a359" />
+            <stop offset="100%" stopColor="#7c5b28" />
+          </linearGradient>
+        </defs>
+        <path
+          d="M11 18.8V14.2C11 12.6 15.8 11.4 15.8 7.5C15.8 4.4 13.5 2.4 10.6 2.4C7.8 2.4 5.7 4.4 5.7 6.8C5.7 7.9 6.3 8.8 7.1 9.2"
+          stroke={`url(#hookGrad-${side}-${idx})`}
+          strokeWidth="2.1"
+          strokeLinecap="round"
+        />
+        <rect
+          x="9"
+          y="18.5"
+          width="4"
+          height="3.2"
+          rx="1"
+          fill="#a67c37"
+          stroke="#5c4218"
+          strokeWidth="0.5"
+        />
+      </svg>
+      <div className="wardrobe-dress-3d">
+        <img
+          src={almariImg}
+          alt={product.name}
+          className="almari-hanging-dress-img"
+          loading="lazy"
+          draggable="false"
+        />
+        {isFront && (
+          <button
+            type="button"
+            className="almari-front-pill"
+            onClick={(e) => {
+              e.stopPropagation();
+              onNavigate(product, almariImg);
+            }}
+          >
+            <span className="almari-front-pill-name">{product.name}</span>
+            {currentPrice > 0 && (
+              <span className="almari-front-pill-price">
+                Rs. {currentPrice.toLocaleString()}
+              </span>
+            )}
+            <FiArrowRight size={13} />
+          </button>
+        )}
+      </div>
+    </div>
+  );
+};
 
 const LuxuryWardrobe = ({
   sectionId = 'wardrobe',
@@ -32,8 +149,6 @@ const LuxuryWardrobe = ({
   subtitle = 'Experience our designer ensembles suspended in a royal walk-in wardrobe. Gently slide the rail or hover over any attire to inspect fine craft and cuts.',
   products = [],
   activeCategory: propActiveCategory,
-  onCategoryChange,
-  showCategoryTabs = true,
   categoryOptions = [
     { label: 'New Arrival Collection', value: 'All' },
   ],
@@ -43,33 +158,19 @@ const LuxuryWardrobe = ({
 }) => {
   const navigate = useNavigate();
 
-  // Internal category state if not fully controlled from parent
-  const [internalCategory, setInternalCategory] = useState(
-    propActiveCategory || categoryOptions[0]?.value || 'All'
-  );
-  const currentCategory = propActiveCategory !== undefined ? propActiveCategory : internalCategory;
+  const currentCategory =
+    propActiveCategory !== undefined
+      ? propActiveCategory
+      : categoryOptions[0]?.value || 'All';
 
-  const [viewMode, setViewMode] = useState('grid'); // 'grid' | 'wardrobe'
   const [activeDressKey, setActiveDressKey] = useState(null);
+  const [selectedTryOn, setSelectedTryOn] = useState(null);
+  const [rackOffset, setRackOffset] = useState(0);
 
-  const scrollRef = useRef(null);
   const isPointerDown = useRef(false);
-  const isDragging = useRef(false);
   const startX = useRef(0);
-  const initialScrollLeft = useRef(0);
-  const totalMovedDistance = useRef(0);
-  const isWrapping = useRef(false);
+  const movedDist = useRef(0);
 
-  const handleCategorySelect = (val) => {
-    setActiveDressKey(null);
-    if (onCategoryChange) {
-      onCategoryChange(val);
-    } else {
-      setInternalCategory(val);
-    }
-  };
-
-  // Filter products strictly to female/women's collections and selected tab
   const womenOnlyProducts = useMemo(() => {
     if (!products || products.length === 0) return [];
     return products.filter((p) => p.category?.toLowerCase() !== 'men');
@@ -93,174 +194,99 @@ const LuxuryWardrobe = ({
     return womenOnlyProducts.filter((p) => matchCategoryOrSub(p, currentCategory));
   }, [womenOnlyProducts, currentCategory, matchCategoryOrSub]);
 
-  // Keep a clean, uncrowded rack (~10 dresses per loop set)
+  // Ensure at least 14 items (7 left + 7 right) for full curved racks
   const baseList = useMemo(() => {
     const source = filteredProducts.length > 0 ? filteredProducts : womenOnlyProducts;
     if (!source || source.length === 0) return [];
-    const trimmedSource = source.length > 10 ? source.slice(0, 10) : source;
-    let list = [...trimmedSource];
-    while (list.length < 10) {
-      list = [...list, ...trimmedSource];
+    let list = [...source];
+    while (list.length < 14) {
+      list = [...list, ...source];
     }
-    return list.map((item, idx) => ({
-      ...item,
-      _almariImg: WOMEN_ALMARI_DRESSES[idx % WOMEN_ALMARI_DRESSES.length],
-      _toneVariant: 'almari-tone-0',
-    }));
+    return list.map((item, idx) => {
+      const entry = ALMARI_DRESS_CATALOG[idx % ALMARI_DRESS_CATALOG.length];
+      return {
+        ...item,
+        _almariImg: entry.almariImg,
+        _modelImg: entry.modelImg,
+        _modelFilter: entry.modelFilter,
+      };
+    });
   }, [filteredProducts, womenOnlyProducts]);
 
-  // Triplicate the list for a truly seamless infinite loop [Set 1, Set 2 (Center), Set 3]
-  const loopProducts = useMemo(() => {
+  const leftItems = useMemo(() => {
     if (baseList.length === 0) return [];
-    return [
-      ...baseList.map((item, idx) => ({ ...item, _loopId: `s1-${idx}` })),
-      ...baseList.map((item, idx) => ({ ...item, _loopId: `s2-${idx}` })),
-      ...baseList.map((item, idx) => ({ ...item, _loopId: `s3-${idx}` })),
-    ];
-  }, [baseList]);
+    return LEFT_RACK_SLOTS.map((_, i) => baseList[(rackOffset + i) % baseList.length]);
+  }, [baseList, rackOffset]);
 
-  const wrapRafRef = useRef(null);
+  const rightItems = useMemo(() => {
+    if (baseList.length === 0) return [];
+    return RIGHT_RACK_SLOTS.map((_, i) => baseList[(rackOffset + 7 + i) % baseList.length]);
+  }, [baseList, rackOffset]);
 
-  // Instant scroll helper so wrapping/centering never triggers smooth auto-scrolling
-  const jumpToScrollLeft = useCallback((track, left) => {
-    isWrapping.current = true;
-    track.scrollTo({ left, behavior: 'instant' });
-    if (wrapRafRef.current) {
-      cancelAnimationFrame(wrapRafRef.current);
-    }
-    wrapRafRef.current = requestAnimationFrame(() => {
-      isWrapping.current = false;
-      wrapRafRef.current = null;
-    });
-  }, []);
+  const stepRacks = useCallback(
+    (delta) => {
+      if (baseList.length === 0) return;
+      setActiveDressKey(null);
+      setRackOffset((prev) => (prev + delta + baseList.length) % baseList.length);
+    },
+    [baseList.length]
+  );
 
-  // Initialize scroll position in the center set (Set 2) whenever Almari view opens or items change
-  const resetToCenter = useCallback(() => {
-    const track = scrollRef.current;
-    if (!track || baseList.length === 0) return;
-    const singleSetWidth = track.scrollWidth / 3;
-    if (singleSetWidth > 0) {
-      jumpToScrollLeft(track, singleSetWidth);
-    }
-  }, [baseList, jumpToScrollLeft]);
-
-  useEffect(() => {
-    if (viewMode !== 'wardrobe') return undefined;
-    const rafId = requestAnimationFrame(() => {
-      resetToCenter();
-    });
-    return () => {
-      cancelAnimationFrame(rafId);
-      if (wrapRafRef.current) {
-        cancelAnimationFrame(wrapRafRef.current);
-        wrapRafRef.current = null;
-      }
-    };
-  }, [resetToCenter, currentCategory, viewMode]);
-
-  // Infinite Wrap Engine: Seamless instant boundary check on user scroll
-  const handleScroll = () => {
-    const track = scrollRef.current;
-    if (!track || isWrapping.current || baseList.length === 0) return;
-    const singleSetWidth = track.scrollWidth / 3;
-    const maxScroll = track.scrollWidth - track.clientWidth;
-    if (singleSetWidth <= 50 || maxScroll <= 80) return;
-
-    // Scrolled near right end -> wrap back by one set seamlessly
-    if (track.scrollLeft >= maxScroll - 40) {
-      jumpToScrollLeft(track, track.scrollLeft - singleSetWidth);
-      if (isPointerDown.current) {
-        initialScrollLeft.current -= singleSetWidth;
-      }
-    }
-    // Scrolled near left end -> wrap forward by one set seamlessly
-    else if (track.scrollLeft <= 40) {
-      jumpToScrollLeft(track, track.scrollLeft + singleSetWidth);
-      if (isPointerDown.current) {
-        initialScrollLeft.current += singleSetWidth;
-      }
-    }
-  };
-
-  // Pointer drag events for smooth scrolling along the wardrobe rail
   const handlePointerDown = (e) => {
     isPointerDown.current = true;
-    isDragging.current = false;
-    totalMovedDistance.current = 0;
     startX.current = e.clientX;
-    initialScrollLeft.current = scrollRef.current ? scrollRef.current.scrollLeft : 0;
+    movedDist.current = 0;
   };
 
   const handlePointerMove = (e) => {
-    if (!isPointerDown.current || !scrollRef.current) return;
-    const deltaX = e.clientX - startX.current;
-    totalMovedDistance.current = Math.abs(deltaX);
-
-    if (totalMovedDistance.current > 5) {
-      isDragging.current = true;
-      scrollRef.current.classList.add('is-dragging');
-      scrollRef.current.scrollLeft = initialScrollLeft.current - deltaX;
-      handleScroll();
+    if (!isPointerDown.current) return;
+    const dx = e.clientX - startX.current;
+    movedDist.current = Math.abs(dx);
+    if (movedDist.current >= 55) {
+      stepRacks(dx < 0 ? 1 : -1);
+      startX.current = e.clientX;
     }
   };
 
   const handlePointerUp = () => {
     isPointerDown.current = false;
-    if (scrollRef.current) {
-      scrollRef.current.classList.remove('is-dragging');
-    }
-    setTimeout(() => {
-      isDragging.current = false;
-    }, 60);
   };
 
-  // Click on dress item: First click turns dress to front side; second click opens product details
+  const handleNavigate = useCallback(
+    (product, almariImg) => {
+      navigate(`/product/${product._id}`, {
+        state: { almariImage: almariImg },
+      });
+    },
+    [navigate]
+  );
+
   const handleDressClick = (product, dressKey, almariImg, e) => {
-    if (isDragging.current || totalMovedDistance.current > 6) {
+    if (movedDist.current > 10) {
       if (e) {
         e.preventDefault();
         e.stopPropagation();
       }
       return;
     }
-    if (e) {
-      e.stopPropagation();
-    }
+    if (e) e.stopPropagation();
     if (activeDressKey !== dressKey) {
       setActiveDressKey(dressKey);
+      setSelectedTryOn({
+        product,
+        almariImg,
+        modelImg: product._modelImg || DEFAULT_CENTER_MODEL,
+        modelFilter: product._modelFilter || 'none',
+      });
       return;
     }
-    navigate(`/product/${product._id}`, {
-      state: { almariImage: almariImg },
-    });
+    handleNavigate(product, almariImg);
   };
 
-  // Moving mouse onto another dress resets any previously clicked dress back to side position without opening the hovered dress
   const handleDressPointerEnter = (dressKey, e) => {
-    if (isPointerDown.current || isDragging.current) return;
+    if (isPointerDown.current) return;
     if (e.pointerType === 'mouse' && activeDressKey && activeDressKey !== dressKey) {
       setActiveDressKey(null);
-    }
-  };
-
-  // Rail Scroll step buttons (< and >) with infinite wrap protection
-  const scrollRail = (direction) => {
-    const track = scrollRef.current;
-    if (!track || baseList.length === 0) return;
-    const singleSetWidth = track.scrollWidth / 3;
-    const maxScroll = track.scrollWidth - track.clientWidth;
-    const distance = 380;
-
-    if (direction === 'right') {
-      if (track.scrollLeft >= maxScroll - distance - 40) {
-        jumpToScrollLeft(track, track.scrollLeft - singleSetWidth);
-      }
-      track.scrollBy({ left: distance, behavior: 'smooth' });
-    } else {
-      if (track.scrollLeft <= distance + 40) {
-        jumpToScrollLeft(track, track.scrollLeft + singleSetWidth);
-      }
-      track.scrollBy({ left: -distance, behavior: 'smooth' });
     }
   };
 
@@ -271,7 +297,7 @@ const LuxuryWardrobe = ({
     <section className="luxury-wardrobe-section" id={sectionId}>
       <div className="wardrobe-bg-pattern" />
 
-      {/* Header & Compartment Switcher */}
+      {/* Header */}
       <div className="wardrobe-header">
         {eyebrow && (
           <div className="wardrobe-eyebrow">
@@ -282,246 +308,134 @@ const LuxuryWardrobe = ({
           {title} <em>{titleAccent}</em>
         </h2>
         {subtitle && <p className="wardrobe-subtitle">{subtitle}</p>}
-
-        {/* Tabs & View Switcher */}
-        <div className="wardrobe-tabs-bar">
-          {showCategoryTabs &&
-            categoryOptions.map((opt) => {
-              const count = womenOnlyProducts.filter((p) =>
-                matchCategoryOrSub(p, opt.value)
-              ).length;
-
-              return (
-                <button
-                  key={opt.value}
-                  className={`wardrobe-tab-btn ${currentCategory === opt.value ? 'active' : ''}`}
-                  onClick={() => handleCategorySelect(opt.value)}
-                >
-                  <span>{opt.label}</span>
-                  <span className="wardrobe-count-pill">{count}</span>
-                </button>
-              );
-            })}
-
-          {/* Optional View Switcher */}
-          <div className="wardrobe-view-switch">
-            <button
-              className={`view-switch-btn ${viewMode === 'grid' ? 'active' : ''}`}
-              onClick={() => {
-                setActiveDressKey(null);
-                setViewMode('grid');
-              }}
-              title="Grid View"
-            >
-              <FiGrid size={13} />
-              <span>Grid View</span>
-            </button>
-            <button
-              className={`view-switch-btn ${viewMode === 'wardrobe' ? 'active' : ''}`}
-              onClick={() => {
-                setActiveDressKey(null);
-                setViewMode('wardrobe');
-              }}
-              title="Almari (Wardrobe) View"
-            >
-              <FiColumns size={13} />
-              <span>Almari View</span>
-            </button>
-          </div>
-        </div>
       </div>
 
       {loading ? (
         <div className="loader-wrap"><div className="loader" /></div>
-      ) : viewMode === 'grid' ? (
-        /* Clean 4-column Product Cards Grid */
-        <div className="container" style={{ marginTop: 24 }}>
-          <div className="products-grid">
-            {filteredProducts.slice(0, 8).map((product, idx) => (
-              <ProductCard key={product._id} product={product} cardIndex={idx} />
-            ))}
-          </div>
-        </div>
       ) : (
         /* =========================================================
-           ROYAL ALMARI (FULL-WIDTH SEAMLESS INFINITE LOOP)
+           ROYAL ALMARI (EXACT 3D CURVED STUDIO RACKS)
            ========================================================= */
         <div className="almari-cabinet-frame">
-          {/* Top Wardrobe Ceiling with Recessed Downlights */}
-          <div className="almari-ceiling">
-            <div className="almari-crown-trim" />
-            {[...Array(8)].map((_, i) => (
-              <div key={i} className="almari-spotlight-fixture">
-                <div className="spotlight-outer-bezel">
-                  <div className="spotlight-inner-cup">
-                    <div className="spotlight-led-emitter" />
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* Almari Interior Compartment */}
           <div
-            className="almari-interior"
+            className={`almari-showroom-stage ${activeDressKey ? 'has-active' : ''}`}
             onClick={() => {
-              if (!isDragging.current && totalMovedDistance.current <= 6) {
-                setActiveDressKey(null);
-              }
+              if (movedDist.current <= 10) setActiveDressKey(null);
             }}
+            onPointerDown={handlePointerDown}
+            onPointerMove={handlePointerMove}
+            onPointerUp={handlePointerUp}
+            onPointerCancel={handlePointerUp}
           >
-            <div className="almari-panel-lines" />
-            <div className="almari-spotlight-glow" />
+            <img
+              src="/images/almari-boutique-bg.jpg?v=6"
+              alt="Ronaq-e-Paikar Boutique Showroom"
+              className="almari-showroom-bg"
+              draggable={false}
+            />
 
-            {/* Heavy Brass / Polished Gold Hanging Rail (The Pipe) */}
-            <div className="wardrobe-rail-container">
-              <div className="rail-wall-flange left">
-                <div className="rail-wall-flange-ring" />
-              </div>
-              <div className="rail-wall-flange right">
-                <div className="rail-wall-flange-ring" />
-              </div>
-              <div className="wardrobe-solid-pipe" />
+            {/* Interactive Center Female Model (Virtual Try-On) */}
+            <div
+              className={`almari-center-model ${selectedTryOn ? 'has-selection' : ''}`}
+              onClick={(e) => {
+                e.stopPropagation();
+                if (selectedTryOn) {
+                  handleNavigate(selectedTryOn.product, selectedTryOn.almariImg);
+                }
+              }}
+              title={
+                selectedTryOn
+                  ? `${selectedTryOn.product.name} — Click to view details`
+                  : 'Click any hanging dress to preview on model'
+              }
+            >
+              <div className="almari-center-model-shadow" />
+              <img
+                key={selectedTryOn ? `${selectedTryOn.modelImg}-${selectedTryOn.product._id}` : 'default'}
+                src={selectedTryOn ? selectedTryOn.modelImg : DEFAULT_CENTER_MODEL}
+                alt={selectedTryOn ? selectedTryOn.product.name : 'Ronaq-e-Paikar Featured Model'}
+                className="almari-center-model-img"
+                style={{
+                  filter: selectedTryOn?.modelFilter && selectedTryOn.modelFilter !== 'none'
+                    ? `${selectedTryOn.modelFilter} drop-shadow(0 12px 24px rgba(45, 32, 18, 0.28))`
+                    : 'drop-shadow(0 12px 24px rgba(45, 32, 18, 0.28))',
+                }}
+                draggable={false}
+              />
+              {selectedTryOn && (
+                <button
+                  type="button"
+                  className="almari-center-model-pill"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleNavigate(selectedTryOn.product, selectedTryOn.almariImg);
+                  }}
+                >
+                  <span className="almari-front-pill-name">{selectedTryOn.product.name}</span>
+                  {getProductPricing(selectedTryOn.product).currentPrice > 0 && (
+                    <span className="almari-front-pill-price">
+                      Rs. {getProductPricing(selectedTryOn.product).currentPrice.toLocaleString()}
+                    </span>
+                  )}
+                  <FiArrowRight size={13} />
+                </button>
+              )}
             </div>
-
             {/* Navigation Brass Arrows */}
             <button
               className="wardrobe-nav-btn prev"
-              onClick={() => scrollRail('left')}
+              onClick={(e) => {
+                e.stopPropagation();
+                stepRacks(-1);
+              }}
               aria-label="Previous dresses"
             >
               <FiChevronLeft size={24} />
             </button>
             <button
               className="wardrobe-nav-btn next"
-              onClick={() => scrollRail('right')}
+              onClick={(e) => {
+                e.stopPropagation();
+                stepRacks(1);
+              }}
               aria-label="Next dresses"
             >
               <FiChevronRight size={24} />
             </button>
 
-            {/* Scrollable & Draggable Infinite Loop Wardrobe Track */}
-            <div className="wardrobe-track-viewport">
-              <div
-                className={`wardrobe-track ${activeDressKey ? 'has-active' : ''}`}
-                ref={scrollRef}
-                onScroll={handleScroll}
-                onPointerDown={handlePointerDown}
-                onPointerMove={handlePointerMove}
-                onPointerUp={handlePointerUp}
-                onPointerCancel={handlePointerUp}
-              >
-                {loopProducts.map((product, idx) => {
-                  const dressKey = product._loopId || `${product._id}-${idx}`;
-                  const isFront = activeDressKey === dressKey;
-                  const almariImg = product._almariImg || WOMEN_ALMARI_DRESSES[0];
-                  const swayVariant = `sway-var-${(idx % 5) + 1}`;
-                  const toneVariant = product._toneVariant || 'almari-tone-0';
-                  const { currentPrice } = getProductPricing(product);
+            {/* Left Curved Rack (7 Perspective Slots) */}
+            {leftItems.map((product, idx) =>
+              renderRackSlot({
+                product,
+                slot: LEFT_RACK_SLOTS[idx],
+                dressKey: `left-${idx}-${product._id}`,
+                idx,
+                side: 'left',
+                isFront: activeDressKey === `left-${idx}-${product._id}`,
+                onClick: handleDressClick,
+                onPointerEnter: handleDressPointerEnter,
+                onNavigate: handleNavigate,
+              })
+            )}
 
-                  return (
-                    <div
-                      key={dressKey}
-                      className={`wardrobe-item-hanger ${swayVariant} ${toneVariant} ${isFront ? 'is-front' : ''}`}
-                      onClick={(e) => handleDressClick(product, dressKey, almariImg, e)}
-                      onPointerEnter={(e) => handleDressPointerEnter(dressKey, e)}
-                      title={product.name}
-                      role="button"
-                      tabIndex={0}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') handleDressClick(product, dressKey, almariImg, e);
-                      }}
-                    >
-                      <svg
-                        className="almari-real-hook-svg"
-                        viewBox="0 0 22 26"
-                        fill="none"
-                        xmlns="http://www.w3.org/2000/svg"
-                        aria-hidden="true"
-                      >
-                        <defs>
-                          <linearGradient
-                            id={`almariSteelHook_${idx}`}
-                            x1="0%"
-                            y1="0%"
-                            x2="100%"
-                            y2="100%"
-                          >
-                            <stop offset="0%" stopColor="#fef9e7" />
-                            <stop offset="45%" stopColor="#d8b774" />
-                            <stop offset="80%" stopColor="#a68342" />
-                            <stop offset="100%" stopColor="#6b5020" />
-                          </linearGradient>
-                        </defs>
-                        {/* Top wire hook wrapping over top & front of pipe (back stem hidden behind pipe) */}
-                        <path
-                          d="M 7.5 4.2 C 7.5 1.4, 14.5 1.4, 14.5 5.2 L 14.5 10"
-                          stroke={`url(#almariSteelHook_${idx})`}
-                          strokeWidth="2.3"
-                          strokeLinecap="round"
-                          fill="none"
-                        />
-                        {/* Lower wire stem exiting from behind bottom of pipe into wooden hanger */}
-                        <path
-                          d="M 11 13 L 11 22"
-                          stroke={`url(#almariSteelHook_${idx})`}
-                          strokeWidth="2.3"
-                          strokeLinecap="round"
-                          fill="none"
-                        />
-                        {/* Brass collar anchored flush into wooden hanger apex */}
-                        <rect
-                          x="9"
-                          y="18.5"
-                          width="4"
-                          height="3.2"
-                          rx="1"
-                          fill="#a68342"
-                          stroke="#6b5020"
-                          strokeWidth="0.5"
-                        />
-                      </svg>
-                      <div className="wardrobe-dress-3d">
-                        <img
-                          src={almariImg}
-                          alt={product.name}
-                          className="almari-hanging-dress-img"
-                          loading="lazy"
-                          draggable="false"
-                        />
-                        {isFront && (
-                          <button
-                            type="button"
-                            className="almari-front-pill"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              navigate(`/product/${product._id}`, {
-                                state: { almariImage: almariImg },
-                              });
-                            }}
-                          >
-                            <span className="almari-front-pill-name">{product.name}</span>
-                            {currentPrice > 0 && (
-                              <span className="almari-front-pill-price">
-                                Rs. {currentPrice.toLocaleString()}
-                              </span>
-                            )}
-                            <FiArrowRight size={13} />
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
+            {/* Right Curved Rack (7 Perspective Slots) */}
+            {rightItems.map((product, idx) =>
+              renderRackSlot({
+                product,
+                slot: RIGHT_RACK_SLOTS[idx],
+                dressKey: `right-${idx}-${product._id}`,
+                idx,
+                side: 'right',
+                isFront: activeDressKey === `right-${idx}-${product._id}`,
+                onClick: handleDressClick,
+                onPointerEnter: handleDressPointerEnter,
+                onNavigate: handleNavigate,
+              })
+            )}
 
-          {/* Bottom Polished Almari Shelf / Floor */}
-          <div className="almari-floor">
-            <div className="almari-floor-strip" />
+            {/* Subtle Floor Hint */}
             <span className="almari-floor-hint">
-              Click any dress for front view • Drag or use arrows to browse
+              Click any dress to preview • Drag or use arrows to browse
             </span>
           </div>
         </div>
@@ -531,7 +445,7 @@ const LuxuryWardrobe = ({
       <div className="wardrobe-cta-wrap">
         <Link to={finalCtaLink} className="wardrobe-cta-btn">
           <span>{finalCtaText}</span>
-          <FiArrowRight size={17} />
+          <FiArrowRight size={16} />
         </Link>
       </div>
     </section>

@@ -35,8 +35,8 @@ const HomePage = () => {
       {/* ===== NEW ARRIVALS SHOWCASE ===== */}
       <LuxuryWardrobe
         sectionId="new-arrivals"
-        title="New"
-        titleAccent="Arrivals"
+        title="New Arrival"
+        titleAccent="Collection"
         eyebrow=""
         subtitle="Shop the latest women's arrivals before they sell out"
         products={allProducts}
@@ -54,8 +54,8 @@ const HomePage = () => {
       {newArrivals.length > 0 && (
         <LuxuryWardrobe
           sectionId="most-trending"
-          title="MOST"
-          titleAccent="TRENDING"
+          title="Most Trending"
+          titleAccent="Collection"
           eyebrow=""
           subtitle="Discover the women's styles everyone is loving right now."
           products={newArrivals}

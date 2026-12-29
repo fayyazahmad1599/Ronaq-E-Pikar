@@ -9,6 +9,7 @@ import {
   generateConfirmToken,
   normalizePhoneNumber,
   sendOrderConfirmationMessage,
+  sendWhatsAppAutoReply,
 } from '../utils/messagingService.js';
 
 const router = express.Router();
@@ -241,6 +242,8 @@ router.post(
           replyText || (isConfirm ? 'Confirm my order' : 'Cancel my order')
         );
       }
+    } else if (metaMsg && fromPhone) {
+      await sendWhatsAppAutoReply(fromPhone);
     }
 
     if (req.body?.From) {

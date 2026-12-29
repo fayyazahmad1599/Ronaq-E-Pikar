@@ -187,6 +187,39 @@ export const buildBrandConfirmationMessage = (order, clientUrl) => {
 };
 
 /**
+ * Send a payload to Meta WhatsApp Cloud API.
+ */
+const postMetaWhatsAppMessage = async (body) => {
+  if (!process.env.WHATSAPP_ACCESS_TOKEN || !process.env.WHATSAPP_PHONE_NUMBER_ID) {
+    return { ok: false, error: 'Meta WhatsApp Cloud API is not configured' };
+  }
+
+  const endpoint = `https://graph.facebook.com/v21.0/${process.env.WHATSAPP_PHONE_NUMBER_ID}/messages`;
+  const resp = await fetch(endpoint, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${process.env.WHATSAPP_ACCESS_TOKEN}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      messaging_product: 'whatsapp',
+      ...body,
+    }),
+  });
+
+  const data = await resp.json().catch(() => ({}));
+  if (resp.ok && data?.messages?.[0]?.id) {
+    return { ok: true, messageId: data.messages[0].id };
+  }
+
+  return {
+    ok: false,
+    errorCode: data?.error?.code,
+    error: data?.error?.message || 'WhatsApp Cloud API send failed',
+  };
+};
+
+/**
  * Dispatch the confirmation message via Meta WhatsApp Cloud API, Twilio WhatsApp/SMS,
  * or return preview/link payload when external messaging credentials are not configured.
  */
@@ -210,9 +243,7 @@ export const sendOrderConfirmationMessage = async ({ order, channel, clientUrl }
     process.env.WHATSAPP_ACCESS_TOKEN &&
     process.env.WHATSAPP_PHONE_NUMBER_ID
   ) {
-    const endpoint = `https://graph.facebook.com/v21.0/${process.env.WHATSAPP_PHONE_NUMBER_ID}/messages`;
-    const body = {
-      messaging_product: 'whatsapp',
+    const result = await postMetaWhatsAppMessage({
       to: parsed.waDigits,
       type: 'interactive',
       interactive: {
@@ -227,34 +258,22 @@ export const sendOrderConfirmationMessage = async ({ order, channel, clientUrl }
           })),
         },
       },
-    };
-
-    const resp = await fetch(endpoint, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${process.env.WHATSAPP_ACCESS_TOKEN}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(body),
     });
 
-    const data = await resp.json().catch(() => ({}));
-    if (resp.ok && data?.messages?.[0]?.id) {
+    if (result.ok) {
       return {
         ok: true,
         deliveryMode: 'whatsapp-cloud-api',
-        providerMessageId: data.messages[0].id,
+        providerMessageId: result.messageId,
         payload,
       };
     }
 
-    const errCode = data?.error?.code;
-    const errMsg = data?.error?.message || 'WhatsApp Cloud API send failed';
     return {
       ok: false,
-      notOnWhatsApp: errCode === 131026 || errCode === 131030,
+      notOnWhatsApp: result.errorCode === 131026 || result.errorCode === 131030,
       deliveryMode: 'failed',
-      error: errMsg,
+      error: result.error,
       payload,
     };
   }
@@ -335,4 +354,33 @@ export const sendOrderConfirmationMessage = async ({ order, channel, clientUrl }
     providerMessageId: `preview-${Date.now()}`,
     payload,
   };
+};
+
+/**
+ * Send an automated support redirect reply when a customer messages the automated WhatsApp number.
+ */
+export const sendWhatsAppAutoReply = async (toPhone) => {
+  const digits = String(toPhone || '').replace(/\D/g, '');
+  if (!digits) return { ok: false, error: 'Missing recipient phone' };
+
+  const supportNumber = (process.env.SUPPORT_WHATSAPP_NUMBER || '').trim();
+  const supportLine = supportNumber
+    ? `Madad ya kisi bhi sawal ke liye hamare Support WhatsApp par rabta karein: ${supportNumber}`
+    : 'Madad ya kisi bhi sawal ke liye hamari website ke Contact page par rabta karein.';
+
+  const textBody = [
+    'Assalam-o-Alaikum! Yeh Ronaq-e-Pikar Clothing ka automated order confirmation number hai.',
+    '',
+    supportLine,
+  ].join('\n');
+
+  try {
+    return await postMetaWhatsAppMessage({
+      to: digits,
+      type: 'text',
+      text: { body: textBody },
+    });
+  } catch (err) {
+    return { ok: false, error: err?.message || 'Auto-reply failed' };
+  }
 };
