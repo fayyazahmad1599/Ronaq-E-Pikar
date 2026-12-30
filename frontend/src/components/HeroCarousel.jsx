@@ -195,6 +195,13 @@ const HeroCarousel = () => {
     }
   };
 
+  const scrollToStudio = useCallback((sectionId) => {
+    const el = document.getElementById(sectionId);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, []);
+
   const handleModelClick = (offset, item) => {
     if (movedDist.current > 8) return;
     if (offset !== 0) {
@@ -250,6 +257,59 @@ const HeroCarousel = () => {
         />
         <div className="modeling-room-vignette" />
         <div className="modeling-room-spotlight" />
+
+        {/* Top-Right Arched Ivory-Gold Studio Medallions (New Arrivals & Most Trending) */}
+        <div
+          className="hero-studio-shortcuts"
+          onPointerDown={(e) => e.stopPropagation()}
+          onClick={(e) => e.stopPropagation()}
+        >
+          <button
+            type="button"
+            className="hero-shortcut-btn is-new-arrivals"
+            onClick={() => scrollToStudio('new-arrivals')}
+            aria-label="Scroll to New Arrivals Studio"
+          >
+            <span className="hero-shortcut-icon" aria-hidden="true">
+              <svg viewBox="0 0 28 28" fill="none" className="hero-shortcut-svg">
+                <path
+                  d="M14 4L16.2 11.8L24 14L16.2 16.2L14 24L11.8 16.2L4 14L11.8 11.8L14 4Z"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinejoin="round"
+                />
+                <circle cx="21.5" cy="6.5" r="1.2" fill="currentColor" />
+                <circle cx="6.5" cy="21.5" r="1" fill="currentColor" />
+              </svg>
+            </span>
+            <span className="hero-shortcut-label">New Arrivals</span>
+          </button>
+
+          <button
+            type="button"
+            className="hero-shortcut-btn is-most-trending"
+            onClick={() => scrollToStudio('most-trending')}
+            aria-label="Scroll to Most Trending Studio"
+          >
+            <span className="hero-shortcut-icon" aria-hidden="true">
+              <svg viewBox="0 0 28 28" fill="none" className="hero-shortcut-svg">
+                <path
+                  d="M5 20L7.5 10L12 14.5L14 7L16 14.5L20.5 10L23 20H5Z"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M6.5 23H21.5"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </span>
+            <span className="hero-shortcut-label">Most Trending</span>
+          </button>
+        </div>
 
         {/* 3D Depth Stage of Standing Female Models */}
         <div className="modeling-stage">

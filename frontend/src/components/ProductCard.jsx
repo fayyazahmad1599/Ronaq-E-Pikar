@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { addToCart } from '../store/cartSlice';
 import { setCredentials } from '../store/authSlice';
-import { FiHeart } from 'react-icons/fi';
+import { FiHeart, FiX } from 'react-icons/fi';
 import { AiFillStar } from 'react-icons/ai';
 import toast from 'react-hot-toast';
 import API from '../api/axios';
@@ -31,6 +31,7 @@ const ProductCard = ({ product, cardIndex }) => {
   const { userInfo } = useSelector((state) => state.auth);
 
   const [selectedColor, setSelectedColor] = useState(product.colors?.[0] || '');
+  const [giftOpen, setGiftOpen] = useState(false);
   const wishlisted = Boolean(
     userInfo?.wishlist?.some((id) => id === product._id || id?._id === product._id)
   );
@@ -75,13 +76,6 @@ const ProductCard = ({ product, cardIndex }) => {
   const { currentPrice, originalPrice, discountPercent } = getProductPricing(product);
 
   const isLowStock = product.countInStock > 0 && product.countInStock <= 5;
-  const topTag = product.isNewArrival
-    ? 'NEW ARRIVAL'
-    : isLowStock
-    ? 'LIMITED STOCK'
-    : product.isFeatured
-    ? 'BEST SELLER'
-    : (product.fabric || product.category || 'SIGNATURE').toUpperCase();
 
   const subtitleText = isLowStock
     ? 'LOW STOCK'
@@ -95,11 +89,61 @@ const ProductCard = ({ product, cardIndex }) => {
     <Link
       to={detailUrl}
       state={{ cardImage, cardIndex }}
-      className="zc-product-card"
+      className={`zc-product-card ${giftOpen ? 'is-gift-open' : ''}`}
     >
       {/* Top Framed Image Box */}
       <div className="zc-img-box">
-        <span className={`zc-top-tag ${isLowStock ? 'is-alert' : ''}`}>{topTag}</span>
+        <button
+          type="button"
+          className="zc-gift-trigger"
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            setGiftOpen(true);
+          }}
+          title="Tap to open your free gift!"
+          aria-label="Open complimentary gift"
+        >
+          <svg viewBox="0 0 36 36" fill="none" className="zc-gift-box-svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="giftBoxBody" x1="6" y1="14" x2="30" y2="32" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#f43f5e" />
+                <stop offset="55%" stopColor="#be123c" />
+                <stop offset="100%" stopColor="#881337" />
+              </linearGradient>
+              <linearGradient id="giftBoxLid" x1="4" y1="10" x2="32" y2="16" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#fb7185" />
+                <stop offset="100%" stopColor="#e11d48" />
+              </linearGradient>
+              <linearGradient id="giftRibbonGold" x1="15" y1="4" x2="21" y2="32" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#fef08a" />
+                <stop offset="50%" stopColor="#f59e0b" />
+                <stop offset="100%" stopColor="#b45309" />
+              </linearGradient>
+            </defs>
+            {/* Box shadow */}
+            <ellipse cx="18" cy="32.2" rx="10" ry="1.8" fill="rgba(15,23,42,0.18)" />
+            {/* Box body */}
+            <rect x="6" y="15" width="24" height="16" rx="3" fill="url(#giftBoxBody)" />
+            {/* Horizontal ribbon */}
+            <rect x="6" y="21.2" width="24" height="3.2" fill="url(#giftRibbonGold)" opacity="0.95" />
+            {/* Lid */}
+            <rect x="4.5" y="10.5" width="27" height="5.5" rx="2" fill="url(#giftBoxLid)" />
+            <rect x="4.5" y="15.2" width="27" height="1.2" fill="rgba(0,0,0,0.16)" />
+            {/* Vertical ribbon */}
+            <rect x="16" y="10.5" width="4" height="20.5" rx="0.6" fill="url(#giftRibbonGold)" />
+            {/* Sculpted bow */}
+            <path
+              d="M18 10.8C13.5 10.8 10 8.5 10.8 5.8C11.5 3.6 15.2 5.2 18 10.8Z"
+              fill="url(#giftRibbonGold)"
+            />
+            <path
+              d="M18 10.8C22.5 10.8 26 8.5 25.2 5.8C24.5 3.6 20.8 5.2 18 10.8Z"
+              fill="url(#giftRibbonGold)"
+            />
+            <circle cx="18" cy="10.6" r="2.2" fill="#fef08a" stroke="#b45309" strokeWidth="0.7" />
+          </svg>
+        </button>
 
         <button
           type="button"
@@ -197,6 +241,48 @@ const ProductCard = ({ product, cardIndex }) => {
           </button>
         </div>
       </div>
+
+      {/* Centered Gift Reveal Overlay (No Panel, Only Item + Small Close Button) */}
+      {giftOpen && (
+        <div
+          className="zc-gift-modal-overlay"
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            setGiftOpen(false);
+          }}
+        >
+          <div
+            className="zc-gift-reveal-only"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+            }}
+          >
+            <button
+              type="button"
+              className="zc-gift-close-btn"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                setGiftOpen(false);
+              }}
+              aria-label="Close gift preview"
+            >
+              <FiX size={13} />
+            </button>
+
+            <div className="zc-gift-reveal-stage">
+              <img
+                src="/images/gift-jhumky.png"
+                alt="Complimentary Jhumka Earrings"
+                className="zc-gift-item-img"
+                draggable={false}
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </Link>
   );
 };
