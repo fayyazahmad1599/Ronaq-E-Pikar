@@ -659,10 +659,6 @@
   transition: opacity 0.35s ease, transform 0.35s ease;
 }
 
-.almari-showroom-stage.has-active .wardrobe-item-hanger:not(.is-front) {
-  opacity: 0.72;
-}
-
 /* Natural Boutique Clothes Swaying Physics */
 @keyframes wardrobeBreeze1 {
   0%   { transform: rotate(-0.7deg); }
