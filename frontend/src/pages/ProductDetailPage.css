@@ -72,15 +72,15 @@
   position: relative;
 }
 
-.product-detail-page-wrap .gallery-main img {
+.product-detail-page-wrap .gallery-main img.gallery-main-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: top center;
-  transition: transform 0.4s ease;
+  transition: transform 0.4s ease, filter 0.35s ease;
 }
 
-.product-detail-page-wrap .gallery-main:hover img {
+.product-detail-page-wrap .gallery-main:not(.is-gift-open):hover img.gallery-main-img {
   transform: scale(1.04);
 }
 
@@ -90,10 +90,91 @@
   background: #f4f6f9;
 }
 
-.product-detail-page-wrap .gallery-main.is-studio-view img {
+.product-detail-page-wrap .gallery-main.is-studio-view img.gallery-main-img {
   object-fit: contain;
   object-position: center center;
   mix-blend-mode: multiply;
+}
+
+.product-detail-page-wrap .gallery-main.is-gift-open img.gallery-main-img {
+  filter: blur(7px) brightness(0.76);
+  transform: scale(0.98);
+  pointer-events: none;
+  user-select: none;
+}
+
+.product-detail-page-wrap .gallery-main.is-gift-open .pd-gift-trigger {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.product-detail-page-wrap .pd-gift-trigger {
+  top: 14px;
+  left: 14px;
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+}
+
+.product-detail-page-wrap .pd-gift-trigger::before {
+  border-radius: 13px;
+  padding: 2.5px;
+}
+
+.product-detail-page-wrap .pd-gift-trigger .zc-gift-box-svg {
+  width: 32px;
+  height: 32px;
+}
+
+.product-detail-page-wrap .zc-gift-reveal-only {
+  max-width: 268px;
+}
+
+.product-detail-page-wrap .pd-gift-reveal-stage {
+  border-radius: 22px;
+  padding: 3px;
+}
+
+.product-detail-page-wrap .pd-gift-reveal-stage .zc-gift-stage-inner {
+  border-radius: 19px;
+  padding: 16px 14px 0;
+}
+
+.product-detail-page-wrap .pd-gift-reveal-stage .zc-gift-badge {
+  font-size: 10px;
+  padding: 4px 12px;
+}
+
+.product-detail-page-wrap .pd-gift-reveal-stage .zc-gift-img-wrap {
+  height: 170px;
+  padding: 10px 6px 8px;
+}
+
+.product-detail-page-wrap .pd-gift-item-img {
+  width: 148px;
+  height: 148px;
+}
+
+.product-detail-page-wrap .pd-gift-reveal-stage .zc-gift-stage-footer {
+  width: calc(100% + 28px);
+  margin: 4px -14px 0;
+  padding: 12px 14px 13px;
+  gap: 3px;
+}
+
+.product-detail-page-wrap .pd-gift-reveal-stage .zc-gift-title {
+  font-size: 16px;
+}
+
+.product-detail-page-wrap .pd-gift-reveal-stage .zc-gift-sub {
+  font-size: 11px;
+}
+
+.product-detail-page-wrap .pd-gift-close-btn {
+  top: -11px;
+  right: -11px;
+  width: 30px;
+  height: 30px;
 }
 
 .product-detail-page-wrap .gallery-thumbs {
@@ -520,6 +601,7 @@
   .product-detail-page-wrap .detail-actions-row {
     flex-wrap: wrap;
   }
+
   .product-detail-page-wrap .btn-add-bag-luxury {
     min-width: 150px;
   }

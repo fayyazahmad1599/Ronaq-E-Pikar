@@ -106,42 +106,65 @@ const ProductCard = ({ product, cardIndex }) => {
         >
           <svg viewBox="0 0 36 36" fill="none" className="zc-gift-box-svg" aria-hidden="true">
             <defs>
-              <linearGradient id="giftBoxBody" x1="6" y1="14" x2="30" y2="32" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stopColor="#f43f5e" />
-                <stop offset="55%" stopColor="#be123c" />
-                <stop offset="100%" stopColor="#881337" />
+              <linearGradient id="giftNavyBody" x1="6" y1="15" x2="30" y2="31" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#1e3a6e" />
+                <stop offset="52%" stopColor="#0f2342" />
+                <stop offset="100%" stopColor="#081326" />
               </linearGradient>
-              <linearGradient id="giftBoxLid" x1="4" y1="10" x2="32" y2="16" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stopColor="#fb7185" />
-                <stop offset="100%" stopColor="#e11d48" />
+              <linearGradient id="giftNavyLid" x1="4" y1="10.5" x2="32" y2="16.5" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#284c8a" />
+                <stop offset="50%" stopColor="#152e56" />
+                <stop offset="100%" stopColor="#0b1c38" />
               </linearGradient>
-              <linearGradient id="giftRibbonGold" x1="15" y1="4" x2="21" y2="32" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stopColor="#fef08a" />
-                <stop offset="50%" stopColor="#f59e0b" />
-                <stop offset="100%" stopColor="#b45309" />
+              <linearGradient id="giftWhiteRibbon" x1="15" y1="5" x2="21" y2="31" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#ffffff" />
+                <stop offset="55%" stopColor="#f1f5f9" />
+                <stop offset="100%" stopColor="#cbd5e1" />
+              </linearGradient>
+              <linearGradient id="giftWhiteHoriz" x1="6" y1="21" x2="30" y2="24.5" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#e2e8f0" />
+                <stop offset="50%" stopColor="#ffffff" />
+                <stop offset="100%" stopColor="#cbd5e1" />
               </linearGradient>
             </defs>
-            {/* Box shadow */}
-            <ellipse cx="18" cy="32.2" rx="10" ry="1.8" fill="rgba(15,23,42,0.18)" />
-            {/* Box body */}
-            <rect x="6" y="15" width="24" height="16" rx="3" fill="url(#giftBoxBody)" />
-            {/* Horizontal ribbon */}
-            <rect x="6" y="21.2" width="24" height="3.2" fill="url(#giftRibbonGold)" opacity="0.95" />
-            {/* Lid */}
-            <rect x="4.5" y="10.5" width="27" height="5.5" rx="2" fill="url(#giftBoxLid)" />
-            <rect x="4.5" y="15.2" width="27" height="1.2" fill="rgba(0,0,0,0.16)" />
-            {/* Vertical ribbon */}
-            <rect x="16" y="10.5" width="4" height="20.5" rx="0.6" fill="url(#giftRibbonGold)" />
-            {/* Sculpted bow */}
+            {/* Soft navy shadow */}
+            <ellipse cx="18" cy="32.2" rx="10" ry="1.8" fill="rgba(15,35,66,0.22)" />
+            {/* Small navy star accents */}
+            <path d="M8.5 7.2L9.1 8.6L10.5 9.2L9.1 9.8L8.5 11.2L7.9 9.8L6.5 9.2L7.9 8.6L8.5 7.2Z" fill="#1e3a6e" opacity="0.65" />
+            <path d="M27.6 6.8L28.1 7.9L29.2 8.4L28.1 8.9L27.6 10L27.1 8.9L26 8.4L27.1 7.9L27.6 6.8Z" fill="#0f2342" opacity="0.5" />
+            {/* Navy box body */}
+            <rect x="6" y="15.2" width="24" height="15.6" rx="3" fill="url(#giftNavyBody)" />
+            {/* Subtle left highlight on navy body */}
+            <rect x="7.5" y="16.4" width="2.2" height="13" rx="1" fill="#ffffff" opacity="0.12" />
+            {/* Horizontal white satin ribbon */}
+            <rect x="6" y="21.2" width="24" height="3.2" fill="url(#giftWhiteHoriz)" />
+            {/* Lid underside shadow */}
+            <rect x="6" y="15.6" width="24" height="1.4" fill="rgba(2,8,23,0.45)" />
+            {/* Navy box lid */}
+            <rect x="4.5" y="10.8" width="27" height="5.4" rx="2" fill="url(#giftNavyLid)" />
+            {/* Vertical white satin ribbon */}
+            <rect x="16" y="10.8" width="4" height="20" rx="0.5" fill="url(#giftWhiteRibbon)" />
+            {/* Center satin gloss */}
+            <rect x="17.3" y="10.8" width="1.1" height="20" fill="#ffffff" opacity="0.9" />
+            {/* Crisp white & navy double-loop bow */}
             <path
-              d="M18 10.8C13.5 10.8 10 8.5 10.8 5.8C11.5 3.6 15.2 5.2 18 10.8Z"
-              fill="url(#giftRibbonGold)"
+              d="M18 11.2C12.8 11.2 9.4 8.6 10.3 5.8C11.1 3.4 15.2 5.2 18 11.2Z"
+              fill="#0f2342"
+              stroke="#ffffff"
+              strokeWidth="1.05"
             />
             <path
-              d="M18 10.8C22.5 10.8 26 8.5 25.2 5.8C24.5 3.6 20.8 5.2 18 10.8Z"
-              fill="url(#giftRibbonGold)"
+              d="M18 11.2C23.2 11.2 26.6 8.6 25.7 5.8C24.9 3.4 20.8 5.2 18 11.2Z"
+              fill="#0f2342"
+              stroke="#ffffff"
+              strokeWidth="1.05"
             />
-            <circle cx="18" cy="10.6" r="2.2" fill="#fef08a" stroke="#b45309" strokeWidth="0.7" />
+            {/* Bow inner white ribbon highlights */}
+            <path d="M16 9.8C13.6 9.2 11.9 7.8 12.3 6.6" stroke="#ffffff" strokeWidth="0.7" strokeLinecap="round" opacity="0.8" />
+            <path d="M20 9.8C22.4 9.2 24.1 7.8 23.7 6.6" stroke="#ffffff" strokeWidth="0.7" strokeLinecap="round" opacity="0.8" />
+            {/* Center knot */}
+            <circle cx="18" cy="10.9" r="2.3" fill="#ffffff" stroke="#0f2342" strokeWidth="0.9" />
+            <circle cx="18" cy="10.9" r="0.9" fill="#0f2342" />
           </svg>
         </button>
 
@@ -273,12 +296,21 @@ const ProductCard = ({ product, cardIndex }) => {
             </button>
 
             <div className="zc-gift-reveal-stage">
-              <img
-                src="/images/gift-jhumky.png"
-                alt="Complimentary Jhumka Earrings"
-                className="zc-gift-item-img"
-                draggable={false}
-              />
+              <div className="zc-gift-stage-inner">
+                <span className="zc-gift-badge">✦ FREE GIFT ✦</span>
+                <div className="zc-gift-img-wrap">
+                  <img
+                    src="/images/gift-jhumky.png"
+                    alt="Complimentary Jhumka Earrings"
+                    className="zc-gift-item-img"
+                    draggable={false}
+                  />
+                </div>
+                <div className="zc-gift-stage-footer">
+                  <span className="zc-gift-title">Complimentary Jhumka</span>
+                  <span className="zc-gift-sub">Included free with your order</span>
+                </div>
+              </div>
             </div>
           </div>
         </div>

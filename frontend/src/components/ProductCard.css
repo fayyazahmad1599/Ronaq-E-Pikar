@@ -375,7 +375,7 @@
   border-radius: 12px;
   border: none;
   padding: 0;
-  background: linear-gradient(145deg, #fffdf7 0%, #f8f1df 60%, #efe2c4 100%);
+  background: linear-gradient(145deg, #ffffff 0%, #f8fafc 60%, #e2e8f0 100%);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -383,34 +383,36 @@
   overflow: hidden;
   box-shadow:
     0 6px 16px rgba(15, 35, 66, 0.2),
-    inset 0 1px 1px rgba(255, 255, 255, 0.9);
+    inset 0 1px 1px rgba(255, 255, 255, 0.95);
   animation: zcGiftBob 3.2s ease-in-out infinite;
-  transition: transform 0.25s ease;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
-/* Slow website-themed gold & navy shining loop border */
+/* Deep jewel-toned multi-color rotating border around gift box */
 .zc-gift-trigger::before {
   content: '';
   position: absolute;
-  inset: -2px;
-  border-radius: 13px;
-  padding: 2px;
+  inset: 0;
+  border-radius: 12px;
+  padding: 2.2px;
   background: conic-gradient(
     from 0deg,
-    rgba(201, 168, 76, 0.28) 0deg,
-    rgba(201, 168, 76, 0.28) 250deg,
-    #fef3c7 300deg,
-    #d4af37 335deg,
-    rgba(201, 168, 76, 0.28) 360deg
+    #0f2342 0deg,
+    #1d4ed8 60deg,
+    #0f766e 125deg,
+    #d97706 190deg,
+    #be123c 255deg,
+    #6d28d9 310deg,
+    #0f2342 360deg
   );
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
-  animation: zcGiftGoldSpin 4.8s linear infinite;
+  animation: zcGiftGoldSpin 4.2s linear infinite;
   pointer-events: none;
 }
 
-/* Slow champagne-gold sweeping shine across gift box */
+/* Slow white-silver sweeping shine across gift box */
 .zc-gift-trigger::after {
   content: '';
   position: absolute;
@@ -421,9 +423,9 @@
   background: linear-gradient(
     110deg,
     transparent 0%,
-    rgba(212, 175, 55, 0.35) 30%,
-    rgba(255, 252, 240, 0.88) 50%,
-    rgba(212, 175, 55, 0.35) 70%,
+    rgba(255, 255, 255, 0.25) 30%,
+    rgba(255, 255, 255, 0.85) 50%,
+    rgba(255, 255, 255, 0.25) 70%,
     transparent 100%
   );
   transform: skewX(-20deg);
@@ -440,7 +442,7 @@
   height: 28px;
   position: relative;
   z-index: 1;
-  filter: drop-shadow(0 2px 4px rgba(136, 19, 55, 0.25));
+  filter: drop-shadow(0 2px 4px rgba(15, 35, 66, 0.24));
 }
 
 /* Blur rest of card when gift is open */
@@ -457,7 +459,7 @@
   user-select: none;
 }
 
-/* Centered Gift Reveal Overlay (No Panel, Only Item + Small Close Button) */
+/* Centered Luxury Gift Reveal Card (White & Royal Navy Theme) */
 .zc-gift-modal-overlay {
   position: absolute;
   inset: 0;
@@ -465,8 +467,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 14px;
-  background: rgba(15, 35, 66, 0.24);
+  padding: 16px;
+  background: rgba(15, 35, 66, 0.32);
+  backdrop-filter: blur(4px);
   animation: zcGiftFadeIn 0.25s ease-out;
 }
 
@@ -475,107 +478,144 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  width: 100%;
+  max-width: 210px;
   animation: zcGiftPopCenter 0.38s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .zc-gift-close-btn {
   position: absolute;
-  top: -8px;
-  right: -8px;
-  z-index: 5;
-  width: 24px;
-  height: 24px;
+  top: -10px;
+  right: -10px;
+  z-index: 8;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
-  border: 1.5px solid #d4af37;
+  border: 2px solid #ffffff;
   background: #0f2342;
-  color: #fffaf0;
+  color: #ffffff;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(15, 35, 66, 0.35);
-  transition: background 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+  box-shadow: 0 4px 14px rgba(15, 35, 66, 0.38);
+  transition: background 0.2s ease, transform 0.2s ease;
 }
 
 .zc-gift-close-btn:hover {
-  background: #1a3560;
-  border-color: #fef08a;
+  background: #1c3b6b;
   transform: scale(1.1);
 }
 
 .zc-gift-reveal-stage {
   position: relative;
   z-index: 2;
-  width: 138px;
-  height: 138px;
-  border-radius: 50%;
+  width: 100%;
+  border-radius: 20px;
+  padding: 2.5px;
   overflow: hidden;
-  background: radial-gradient(
-    circle,
-    #1a3560 0%,
-    #0f2342 65%,
-    #09172e 100%
-  );
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  background: #ffffff;
   box-shadow:
-    0 18px 38px rgba(9, 23, 46, 0.48),
-    0 0 28px rgba(212, 175, 55, 0.38),
-    inset 0 0 18px rgba(212, 175, 55, 0.16);
-  animation: zcGiftItemFloat 3.4s ease-in-out infinite;
+    0 20px 44px rgba(9, 23, 46, 0.38),
+    0 4px 12px rgba(15, 35, 66, 0.16);
 }
 
-/* Slow champagne-gold & royal-navy shining ring around the floating item */
+/* Deep jewel-toned multi-color animated border matching gift box */
 .zc-gift-reveal-stage::before {
   content: '';
   position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  padding: 3px;
+  inset: -45%;
   background: conic-gradient(
     from 0deg,
-    rgba(201, 168, 76, 0.28) 0deg,
-    rgba(201, 168, 76, 0.28) 250deg,
-    #fef3c7 300deg,
-    #d4af37 335deg,
-    rgba(201, 168, 76, 0.28) 360deg
+    #0f2342 0deg,
+    #1d4ed8 60deg,
+    #0f766e 125deg,
+    #d97706 190deg,
+    #be123c 255deg,
+    #6d28d9 310deg,
+    #0f2342 360deg
   );
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  animation: zcGiftGoldSpin 4.8s linear infinite;
+  animation: zcGiftGoldSpin 4.2s linear infinite;
   pointer-events: none;
+  z-index: 0;
 }
 
-/* Slow champagne-gold light sweep across the floating item */
-.zc-gift-reveal-stage::after {
-  content: '';
-  position: absolute;
-  top: -20%;
-  left: -85%;
-  width: 60%;
-  height: 140%;
-  background: linear-gradient(
-    108deg,
-    transparent 0%,
-    rgba(212, 175, 55, 0.24) 28%,
-    rgba(255, 252, 240, 0.85) 50%,
-    rgba(212, 175, 55, 0.24) 72%,
-    transparent 100%
-  );
-  transform: skewX(-18deg);
-  animation: zcGiftShimmerSweep 5.5s ease-in-out infinite;
-  pointer-events: none;
+/* Inner crisp white & navy card surface */
+.zc-gift-stage-inner {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  border-radius: 17.5px;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 42%, #ffffff 0%, #f8fafc 70%, #eef2f7 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 10px 0;
+}
+
+.zc-gift-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #0f2342;
+  color: #ffffff;
+  font-family: 'Inter', sans-serif;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+  padding: 3.5px 10px;
+  border-radius: 999px;
+  box-shadow: 0 3px 10px rgba(15, 35, 66, 0.22);
+}
+
+.zc-gift-img-wrap {
+  position: relative;
+  width: 100%;
+  height: 118px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 4px 6px;
 }
 
 .zc-gift-item-img {
-  width: 102px;
-  height: 102px;
+  width: 104px;
+  height: 104px;
   object-fit: contain;
   position: relative;
   z-index: 1;
-  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.45));
+  filter: drop-shadow(0 8px 14px rgba(15, 35, 66, 0.26));
+  animation: zcGiftItemFloat 3.4s ease-in-out infinite;
+}
+
+.zc-gift-stage-footer {
+  width: calc(100% + 20px);
+  margin: 2px -10px 0;
+  padding: 9px 10px 10px;
+  background: linear-gradient(135deg, #0f2342 0%, #1c3b6b 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 2px;
+}
+
+.zc-gift-title {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.2;
+}
+
+.zc-gift-sub {
+  font-family: 'Inter', sans-serif;
+  font-size: 9.5px;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.78);
+  letter-spacing: 0.2px;
 }
 
 @keyframes zcGiftBob {
